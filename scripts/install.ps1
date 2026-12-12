@@ -161,9 +161,67 @@ function Find-BashShell {
     }
 }
 
+function Normalize-OmpProfileName {
+    param([AllowNull()][string]$ProfileValue)
+
+    if ($null -eq $profileValue) {
+        return $null
+    }
+
+    $profileName = $profileValue.Trim()
+    if (-not $profileName -or $profileName -ceq "default") {
+        return $null
+    }
+    if (
+        $profileName -cnotmatch '^[a-z0-9][a-z0-9._-]{0,63}$' -or
+        $profileName -eq "." -or
+        $profileName -eq ".." -or
+        $profileName.EndsWith(".") -or
+        $profileName -match '^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(\..*)?$'
+    ) {
+        throw "Invalid OMP profile '$profileName'"
+    }
+    return $profileName
+}
+
+function Get-OmpProfileName {
+    # Match resolveProfileEnv(): OMP_PROFILE wins whenever defined, including
+    # when it is empty (which explicitly selects the default profile).
+    $profileValue = if (Test-Path Env:OMP_PROFILE) { $env:OMP_PROFILE } else { $env:PI_PROFILE }
+    return (Normalize-OmpProfileName $profileValue)
+}
+
+function Get-OmpAgentSettingsDir {
+    $configDirName = if ($env:PI_CONFIG_DIR) { $env:PI_CONFIG_DIR } else { ".omp" }
+    $configRoot = Join-Path $env:USERPROFILE $configDirName
+    $profileName = Get-OmpProfileName
+    if ($profileName) {
+        return Join-Path (Join-Path (Join-Path $configRoot "profiles") $profileName) "agent"
+    }
+
+    $agentDirOverride = $env:PI_CODING_AGENT_DIR
+    if ($agentDirOverride) {
+        # DirResolver ignores a PI_CODING_AGENT_DIR inherited from a parent's
+        # named profile when the caller explicitly selects the default profile.
+        # PI_PROFILE is still the profile-derived source even when OMP_PROFILE
+        # takes precedence and selects the default.
+        $piProfileName = $null
+        try { $piProfileName = Normalize-OmpProfileName $env:PI_PROFILE } catch { $piProfileName = $null }
+
+        if ($piProfileName) {
+            $profileAgentDir = Join-Path (Join-Path (Join-Path $configRoot "profiles") $piProfileName) "agent"
+            if ([System.IO.Path]::GetFullPath($agentDirOverride) -ieq [System.IO.Path]::GetFullPath($profileAgentDir)) {
+                return Join-Path $configRoot "agent"
+            }
+        }
+        return [System.IO.Path]::GetFullPath($agentDirOverride)
+    }
+    return Join-Path $configRoot "agent"
+}
+
 function Configure-BashShell {
     try {
-        $settingsDir = Join-Path $env:USERPROFILE ".omp\agent"
+        $settingsDir = Get-OmpAgentSettingsDir
         $settingsFile = Join-Path $settingsDir "settings.json"
 
         # Check if settings.json already has a shellPath configured

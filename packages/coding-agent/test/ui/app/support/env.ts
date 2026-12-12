@@ -57,10 +57,12 @@ export function resetAppRoot(): void {
 		path.join(APP_PROJECT, "src", "greet.ts"),
 		[
 			"export function greet(name: string): string {",
+			// oxlint-disable-next-line no-template-curly-in-string -- generated source fixture
 			"\treturn `Hello, ${name}`;",
 			"}",
 			"",
 			"export function farewell(name: string): string {",
+			// oxlint-disable-next-line no-template-curly-in-string -- generated source fixture
 			"\treturn `Goodbye, ${name}`;",
 			"}",
 			"",

@@ -548,10 +548,12 @@ describe("parseSkillInvocation", () => {
 			"$echo /skill:reviewer",
 			{ name: "reviewer", args: "$echo", prompt: "$echo /skill:reviewer" },
 		],
-		// oxlint-disable-next-line no-template-curly-in-string -- literal shell variable
 		[
+			// oxlint-disable-next-line no-template-curly-in-string -- literal template-looking skill input
 			"a `${VAR}` prefix",
+			// oxlint-disable-next-line no-template-curly-in-string -- literal shell variable
 			"${HOME}/bin /skill:foo",
+			// oxlint-disable-next-line no-template-curly-in-string -- literal shell variable
 			{ name: "foo", args: "${HOME}/bin", prompt: "${HOME}/bin /skill:foo" },
 		],
 		[

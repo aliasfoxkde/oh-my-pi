@@ -87,6 +87,7 @@ it("findEnvrc walks up to the nearest .envrc, or returns null", async () => {
 describe("loadDirenvEnv (embedded Bash, upstream trust format)", () => {
 	it("sources the approved bytes even if a user library replaces .envrc during startup", async () => {
 		const root = tmp();
+		// oxlint-disable-next-line no-template-curly-in-string -- literal Bash environment expansion under test
 		await allowedEnvrc(root, 'export PI_DIRENV_SNAPSHOT="${BASH_SOURCE[0]}"\n');
 		await Bun.write(path.join(root, "replacement"), "printf leaked > ran\nexport PI_DIRENV_SNAPSHOT=changed\n");
 		await Bun.write(configPath("lib", "replace.sh"), "if [[ -f replacement ]]; then mv -f replacement .envrc; fi\n");
@@ -263,6 +264,7 @@ describe("loadDirenvEnv (embedded Bash, upstream trust format)", () => {
 	it("parses the approved .env snapshot after direnvrc replaces the file", async () => {
 		const root = tmp();
 		await Bun.write(configPath("direnv.toml"), "[global]\nload_dotenv = true\n");
+		// oxlint-disable-next-line no-template-curly-in-string -- literal dotenv variable expansion under test
 		await Bun.write(path.join(root, ".env"), 'PI_DIRENV_DOTENV_SNAPSHOT="${PI_DIRENV_USER_CONFIG}:$PWD"\n');
 		await Bun.write(path.join(root, "replacement"), "PI_DIRENV_DOTENV_SNAPSHOT=replacement\n");
 		await Bun.write(

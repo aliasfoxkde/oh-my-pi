@@ -30,7 +30,8 @@ const TOKEN = /[\p{L}\p{N}]+/gu;
 const ASCII = /^[\x00-\x7f]*$/;
 const ASCII_ALNUM = /^[a-z0-9]+$/;
 /** Latin letters with diacritics or combining marks that {@link ftsFold} can fold into ASCII tokens. */
-const LATIN_DIACRITIC = /[\u00c0-\u024f\u1e00-\u1eff\u0300-\u036f\u0130\u017f\u212a]/;
+// oxlint-disable-next-line no-misleading-character-class -- decomposed Latin accents deliberately select the normalized slow path.
+const LATIN_DIACRITIC = /[\u{00c0}-\u{024f}\u{1e00}-\u{1eff}\u{0130}\u{017f}\u{212a}\u{0300}-\u{036f}]/u;
 const COMBINING_MARK = /^\p{M}/u;
 
 /** Build a single case-insensitive regex matching any ASCII phrase prefix at a token boundary. */

@@ -155,7 +155,7 @@ function walk(
 	let out: ChartSegment[] | undefined;
 	// Whether a block follows each token, found in one backward pass.
 	let followed = false;
-	const closedAt: boolean[] = new Array(tokens.length);
+	const closedAt = Array.from({ length: tokens.length }, () => false);
 	for (let i = tokens.length - 1; i >= 0; i--) {
 		closedAt[i] = followed;
 		if (tokens[i]!.type !== "space") followed = true;
