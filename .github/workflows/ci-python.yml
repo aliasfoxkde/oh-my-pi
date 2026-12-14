@@ -1,0 +1,71 @@
+name: Python and RoboOMP web CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "python/**"
+      - "sdk/python/**"
+      - "bun.lock"
+      - "bunfig.toml"
+      - "package.json"
+      - ".github/actions/bun-install/**"
+      - ".github/workflows/ci-python.yml"
+  pull_request:
+    branches: [main, omp2]
+    paths:
+      - "python/**"
+      - "sdk/python/**"
+      - "bun.lock"
+      - "bunfig.toml"
+      - "package.json"
+      - ".github/actions/bun-install/**"
+      - ".github/workflows/ci-python.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python lint and tests (3.${{ matrix.minor }})
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        minor: [11, 12]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.${{ matrix.minor }}"
+          cache: pip
+          cache-dependency-path: |
+            sdk/python/omp-rpc/pyproject.toml
+            python/robomp/pyproject.toml
+      - name: Install Python packages
+        run: python -m pip install -e sdk/python/omp-rpc -e "python/robomp[dev]"
+      - name: Ruff checks
+        run: |
+          python -m ruff check python sdk/python
+          python -m ruff format --check python sdk/python
+      - name: Test omp-rpc and RoboOMP
+        run: python -m pytest -x sdk/python/omp-rpc/tests python/robomp/tests
+
+  robomp_web:
+    name: RoboOMP web tests, types, and build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: ./.github/actions/bun-install
+      - name: Test RoboOMP web
+        run: bun --cwd=python/robomp/web run test
+      - name: Type check RoboOMP web
+        run: bun --cwd=python/robomp/web run check:types
+      - name: Build RoboOMP web
+        run: bun --cwd=python/robomp/web run build

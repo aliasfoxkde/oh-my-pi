@@ -1,0 +1,8 @@
+ts	phase	decision	why	evidence	result
+2026-12-14T07:54:42Z	start	started a staged quality-improvement goal from current repository state	the prior audit branch is thousands of commits behind upstream	current goal 01a22ae6-5a5d-7140-be8c-51a7ad0d4e01	active
+2026-12-14T07:54:42Z	preserve	committed and pushed the previous system-audit snapshot before changing branches	the user requested a start checkpoint and existing work must remain recoverable	commit 170839587c on the fork audit branch	pushed
+2026-12-14T07:54:42Z	branch	based implementation on current upstream main in a unique branch	upstream had moved 4464 commits beyond the old audit base	quality/systematic-quality-2026-12-14 at 5ab17fa19e	clean starting tree
+2026-12-14T07:58:10Z	resource-gate	deferred full scans and test suites after checking host pressure	load, I/O pressure, full swap, and unrelated builds make broad local runs unreliable	quality-improvement-plan-2026-12-14.md#baseline	pending resource recovery
+2026-12-14T07:58:10Z	ci-security	pinned the Nix setup action to a verified full SHA	GitHub Actions guidance recommends immutable action references	nix.yml:46; cachix/install-nix-action v31.11.5 release	patched
+2026-12-14T07:58:10Z	ci-coverage	added CI jobs for Python SDK and RoboOMP web checks	root test commands existed but current workflows did not schedule the suites	.github/workflows/ci-python.yml	actionlint passes; runtime validation pending
+2026-12-14T07:58:10Z	aegis	ran production-profile Aegis on both changed workflow files	check patterns early without a full-repository scan under high host pressure	ci-python.yml and nix.yml scan JSON receipts	zero findings; YAML AST unsupported

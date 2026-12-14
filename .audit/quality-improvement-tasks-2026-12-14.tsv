@@ -1,0 +1,36 @@
+id	phase	priority	task	depends_on	status	acceptance
+Q0.1	0	P1	Commit and push the prior system-audit snapshot to preserve the starting state	-	done	Commit 170839587c exists on the fork audit branch
+Q0.2	0	P1	Fetch upstream and move implementation to a unique branch based on current main	Q0.1	done	quality/systematic-quality-2026-12-14 tracks origin/main at 5ab17fa19e
+Q0.3	0	P1	Refresh host pressure, active jobs, filesystem capacity, repository remotes, workflows, and package gates	Q0.2	in_progress	Record dated evidence and defer expensive work when resource policy requires
+Q0.4	0	P2	Inspect the recent failed native TypeScript CI job and classify flaky versus deterministic	Q0.3	pending	Root cause or reproducible explanation documented; a later green run alone is insufficient
+Q1.1	1	P1	Pin cachix/install-nix-action to a verified immutable SHA	Q0.2	done	nix.yml uses verified v31.11.5 SHA; actionlint passes
+Q1.2	1	P1	Add Python SDK and RoboOMP web test/lint/type/build jobs to CI	Q0.3	in_progress	GitHub/GitForge run passes Python 3.11/3.12, Ruff, web tests, types, and build on pushed commit
+Q1.3	1	P2	Decide whether Rust tests should run on PRs or remain post-merge for cost reasons	Q0.3	pending	Document risk/cost evidence and maintainers' chosen pre-merge contract
+Q1.4	1	P1	Validate workflow syntax and local GitForge CI integration	Q1.1,Q1.2	in_progress	actionlint passes; GitForge run receipt identifies exact commit and commands
+Q2.1	2	P1	Measure TypeScript line/function coverage by CI bucket	Q0.3	pending	Reproducible report includes scope, excluded generated files, and per-package metrics
+Q2.2	2	P1	Measure Rust line/region/function coverage with the pinned toolchain	Q0.3	pending	Reproducible coverage receipt, reviewed source scope, no synthetic or ignored metrics
+Q2.3	2	P1	Measure Python line/branch coverage for omp-rpc and RoboOMP	Q1.2	pending	Coverage report identifies modules and untested branches
+Q2.4	2	P1	Inventory tests by package and test level	Q2.1,Q2.2,Q2.3	pending	Unit, contract, integration, smoke, and E2E gaps have IDs and acceptance criteria
+Q2.5	2	P1	Set staged per-package thresholds and a path toward 99% owned-source coverage	Q2.4	pending	Thresholds executable; only reviewed scope excluded; thresholds pass in CI
+Q3.1	3	P1	Map journeys across install, CLI, RPC/SDK, relay, native addons, and web clients	Q0.3	pending	Each supported journey has an E2E scenario and observable expected outcome
+Q3.2	3	P1	Run and repair install-method, CLI smoke, and release-binary smoke coverage	Q3.1	pending	Supported install paths pass on the OS targets the repo claims
+Q3.3	3	P1	Add real-browser E2E coverage for collab-web and RoboOMP web journeys	Q3.1,Q1.2	pending	Tests exercise built pages and real browser behavior without fake provider replies
+Q3.4	3	P1	Audit in-scope web pages against WCAG 2.1 AAA and review WCAG 2.2 additions	Q3.3	pending	Criterion matrix includes keyboard, zoom, semantics, contrast, manual review, and findings
+Q3.5	3	P2	Record accessibility exceptions and evidence without an unsupported blanket claim	Q3.4	pending	Each unmet or inapplicable criterion has rationale, owner, and follow-up
+Q4.1	4	P1	Run full tracked-source Aegis scan after pressure recovers	Q0.3	pending	Pinned scanner receipt lists files, severities, findings, and unsupported analyzers
+Q4.2	4	P1	Triage Aegis findings and fix confirmed risks without hiding baseline shifts	Q4.1	pending	Every finding fixed or explicitly dispositioned with evidence
+Q4.3	4	P2	Evaluate a reproducible Aegis gate for public CI	Q4.2	pending	Gate is self-contained, versioned, baseline-safe, and independent of private host state
+Q5.1	5	P1	Review architecture and code smells package by package	Q0.3	pending	Each finding has stable ID, evidence, severity, impact, confidence, and contract acceptance
+Q5.2	5	P2	Audit public API docs, contributor docs, release docs, and generated-file instructions	Q5.1	pending	Outdated or conflicting guidance corrected; public package/API docs inventoried
+Q5.3	5	P2	Evaluate Markdown, links, spelling, and documentation completeness gates	Q5.2	pending	Useful checks are added and run locally and in CI with bounded scopes
+Q5.4	5	P2	Preserve intentional client/package duplication; remove only proven same-contract duplication	Q5.1	pending	Refactors document shared ownership and preserve independent lifecycle boundaries
+Q6.1	6	P1	Refresh OMP Fedora Pro and T5500 routing, readiness, and fallback behavior	Q0.3	pending	Actual OMP requests confirm role routing and failure fallback
+Q6.2	6	P1	Verify OpenCodifier execution and BigData retrieval through intended profiles	Q0.3	pending	Each route completes a read-only query with correct provider/tool identity
+Q6.3	6	P1	Refresh Amortyx research/verifier behavior and confirm auth boundary	Q0.3	pending	Research source and two verifier receipts pass without weakening auth
+Q6.4	6	P1	Confirm GitForge repository visibility and anonymous Git policy	Q0.3	pending	Owner policy, reachable interfaces, and anonymous/authenticated access recorded
+Q6.5	6	P2	Verify memory pruning and investigate missed runs, duplicates, and dangling edges	Q0.3	pending	Maintenance receipt reviewed; cleanup is allowlist-scoped and evidence-backed
+Q6.6	6	P2	Verify skill/MCP discovery and actual activation in supported CLI clients	Q0.3	pending	Positive and near-miss activation canaries pass for each supported CLI
+Q7.1	7	P1	Run focused and full quality gates on the exact pushed commit	Q1.2,Q2.5,Q3.2,Q3.3,Q4.2,Q5.1	pending	All required checks are green with exact commit and receipts retained
+Q7.2	7	P1	Validate GitHub Actions and local GitForge CI on the promotion candidate	Q7.1	pending	Both systems validate the same tree and report authoritative results
+Q7.3	7	P1	Review full diff, task ledger, rollback plan, and clean worktree	Q7.2	pending	No unexplained diff or unresolved high-confidence blocker remains
+Q7.4	7	P1	Decide release/deployment eligibility after promotion	Q7.3	pending	No duplicate release; publish/deploy only through approved release path with rollback evidence
