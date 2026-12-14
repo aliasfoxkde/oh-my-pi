@@ -26,7 +26,7 @@ Q5.3	5	P2	Evaluate Markdown, links, spelling, and documentation completeness gat
 Q5.4	5	P2	Preserve intentional client/package duplication; remove only proven same-contract duplication	Q5.1	pending	Refactors document shared ownership and preserve independent lifecycle boundaries
 Q6.1	6	P1	Refresh OMP Fedora Pro and T5500 routing, readiness, and fallback behavior	Q0.3	pending	Actual OMP requests confirm role routing and failure fallback
 Q6.2	6	P1	Verify OpenCodifier execution and BigData retrieval through intended profiles	Q0.3	pending	Each route completes a read-only query with correct provider/tool identity
-Q6.3	6	P1	Refresh Amortyx research/verifier behavior and confirm auth boundary	Q0.3	pending	Research source and two verifier receipts pass without weakening auth
+Q6.3	6	P1	Refresh Amortyx research/verifier behavior and confirm auth boundary	Q0.3	in_progress	Research service now passes 14/14 sources with no failures; verifier repeatedly fails because core 8787 /dashboard returns 200 without credentials, although six fleet ports and external auth proxy reject/redirect unauthenticated access
 Q6.4	6	P1	Confirm GitForge repository visibility and anonymous Git policy	Q0.3	pending	Owner policy, reachable interfaces, and anonymous/authenticated access recorded
 Q6.5	6	P2	Verify memory pruning and investigate missed runs, duplicates, and dangling edges	Q0.3	pending	Maintenance receipt reviewed; cleanup is allowlist-scoped and evidence-backed
 Q6.6	6	P2	Verify skill/MCP discovery and actual activation in supported CLI clients	Q0.3	pending	Positive and near-miss activation canaries pass for each supported CLI
@@ -35,3 +35,4 @@ Q7.2	7	P1	Validate GitHub Actions and local GitForge CI on the promotion candida
 Q7.3	7	P1	Review full diff, task ledger, rollback plan, and clean worktree	Q7.2	pending	No unexplained diff or unresolved high-confidence blocker remains
 Q7.4	7	P1	Decide release/deployment eligibility after promotion	Q7.3	pending	No duplicate release; publish/deploy only through approved release path with rollback evidence
 Q6.7	6	P1	Diagnose GitForge runner-list permission and failed lane watchdog without restarting services	Q0.3	pending	Authorized runner visibility works or the intended restricted policy is documented with a successful alternative local gate
+Q6.8	6	P0	Restore systemd-managed Amortyx router authentication on 127.0.0.1:8787 after a safe handoff from its shadow OMP process	Q6.3	pending_owner_handoff	No-key /dashboard returns 401, authorized request succeeds, /health stays available, unit runs with AMORTYX_AUTH_ENFORCE=true, and the qualified start path owns the port; do not interrupt pts/52 without handoff
