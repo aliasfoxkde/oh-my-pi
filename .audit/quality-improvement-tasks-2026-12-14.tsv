@@ -6,7 +6,7 @@ Q0.4	0	P2	Inspect the recent failed native TypeScript CI job and classify flaky 
 Q1.1	1	P1	Pin cachix/install-nix-action to a verified immutable SHA	Q0.2	done	nix.yml uses verified v31.11.5 SHA; actionlint passes
 Q1.2	1	P1	Add Python SDK and RoboOMP web test/lint/type/build jobs to CI	Q0.3	in_progress	GitHub/GitForge run passes Python 3.11/3.12, Ruff, web tests, types, and build on pushed commit
 Q1.3	1	P2	Decide whether Rust tests should run on PRs or remain post-merge for cost reasons	Q0.3	pending	Document risk/cost evidence and maintainers' chosen pre-merge contract
-Q1.4	1	P1	Validate workflow syntax and local GitForge CI integration	Q1.1,Q1.2	in_progress	actionlint passes; GitForge run receipt identifies exact commit and commands
+Q1.4	1	P1	Validate workflow syntax and local GitForge CI integration	Q1.1,Q1.2	blocked_on_auth	actionlint passes; establish authorized GitForge auth and runner access, then retain a run receipt
 Q2.1	2	P1	Measure TypeScript line/function coverage by CI bucket	Q0.3	pending	Reproducible report includes scope, excluded generated files, and per-package metrics
 Q2.2	2	P1	Measure Rust line/region/function coverage with the pinned toolchain	Q0.3	pending	Reproducible coverage receipt, reviewed source scope, no synthetic or ignored metrics
 Q2.3	2	P1	Measure Python line/branch coverage for omp-rpc and RoboOMP	Q1.2	pending	Coverage report identifies modules and untested branches
@@ -34,3 +34,4 @@ Q7.1	7	P1	Run focused and full quality gates on the exact pushed commit	Q1.2,Q2.
 Q7.2	7	P1	Validate GitHub Actions and local GitForge CI on the promotion candidate	Q7.1	pending	Both systems validate the same tree and report authoritative results
 Q7.3	7	P1	Review full diff, task ledger, rollback plan, and clean worktree	Q7.2	pending	No unexplained diff or unresolved high-confidence blocker remains
 Q7.4	7	P1	Decide release/deployment eligibility after promotion	Q7.3	pending	No duplicate release; publish/deploy only through approved release path with rollback evidence
+Q6.7	6	P1	Diagnose GitForge runner-list permission and failed lane watchdog without restarting services	Q0.3	pending	Authorized runner visibility works or the intended restricted policy is documented with a successful alternative local gate
