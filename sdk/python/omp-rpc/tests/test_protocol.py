@@ -15,9 +15,9 @@ from omp_rpc import (
     MessageEndEvent,
     MessageStartEvent,
     MessageUpdateEvent,
+    NoticeEvent,
     PromptError,
     PromptResultEvent,
-    NoticeEvent,
     SessionSettledEvent,
     SessionState,
     SubagentEvent,
@@ -30,7 +30,6 @@ from omp_rpc import (
     parse_notification,
     parse_session_state,
 )
-
 
 GOAL = {
     "id": "goal-1",
@@ -49,9 +48,7 @@ class ProtocolParsingTests(unittest.TestCase):
         base = {"sessionId": "s", "goal": None}
         self.assertIsNone(parse_session_state(base).goal)
 
-        state = parse_session_state(
-            {**base, "goal": {"enabled": False, "mode": "active", "goal": GOAL}}
-        )
+        state = parse_session_state({**base, "goal": {"enabled": False, "mode": "active", "goal": GOAL}})
         assert state.goal is not None
         self.assertEqual(
             (state.goal.enabled, state.goal.goal.status, state.goal.goal.token_budget),
@@ -93,7 +90,10 @@ class ProtocolParsingTests(unittest.TestCase):
         questions = request.questions or ()
         self.assertEqual(
             questions[0].options,
-            (AskOption(label="Postgres", description="server"), AskOption(label="SQLite")),
+            (
+                AskOption(label="Postgres", description="server"),
+                AskOption(label="SQLite"),
+            ),
         )
         self.assertEqual(
             [(q.id, q.multi, q.recommended) for q in questions],
@@ -105,7 +105,11 @@ class ProtocolParsingTests(unittest.TestCase):
         # `remote` compaction action, fail to parse).
         cases = [
             (
-                {"type": "auto_compaction_start", "reason": "overflow", "action": "remote"},
+                {
+                    "type": "auto_compaction_start",
+                    "reason": "overflow",
+                    "action": "remote",
+                },
                 AutoCompactionStartEvent,
                 lambda e: e.action,
                 "remote",
@@ -117,7 +121,12 @@ class ProtocolParsingTests(unittest.TestCase):
                 ("paused", None),
             ),
             (
-                {"type": "notice", "level": "warning", "message": "disk full", "source": "session"},
+                {
+                    "type": "notice",
+                    "level": "warning",
+                    "message": "disk full",
+                    "source": "session",
+                },
                 NoticeEvent,
                 lambda e: (e.level, e.source),
                 ("warning", "session"),
@@ -137,13 +146,23 @@ class ProtocolParsingTests(unittest.TestCase):
                 ("miss", 3, "refresh missed the cache"),
             ),
             (
-                {"type": "thinking_level_changed", "thinkingLevel": "high", "configured": "auto", "resolved": "high"},
+                {
+                    "type": "thinking_level_changed",
+                    "thinkingLevel": "high",
+                    "configured": "auto",
+                    "resolved": "high",
+                },
                 ThinkingLevelChangedEvent,
                 lambda e: (e.thinking_level, e.configured, e.resolved),
                 ("high", "auto", "high"),
             ),
             (
-                {"type": "tool_stream_update", "toolCallId": "t1", "toolName": "bash", "update": {"chunk": "ok"}},
+                {
+                    "type": "tool_stream_update",
+                    "toolCallId": "t1",
+                    "toolName": "bash",
+                    "update": {"chunk": "ok"},
+                },
                 ToolStreamUpdateEvent,
                 lambda e: (e.tool_call_id, e.update),
                 ("t1", {"chunk": "ok"}),
@@ -151,7 +170,13 @@ class ProtocolParsingTests(unittest.TestCase):
             (
                 {
                     "type": "irc_message",
-                    "message": {"role": "custom", "customType": "irc", "content": "hi", "display": True, "timestamp": 1},
+                    "message": {
+                        "role": "custom",
+                        "customType": "irc",
+                        "content": "hi",
+                        "display": True,
+                        "timestamp": 1,
+                    },
                 },
                 IrcMessageEvent,
                 lambda e: e.message["customType"],
@@ -194,7 +219,13 @@ class ProtocolParsingTests(unittest.TestCase):
     def test_parse_live_frames(self) -> None:
         self.assertEqual(
             parse_notification(
-                {"type": "live_transcript", "role": "user", "turn": 3, "text": "hello", "final": False}
+                {
+                    "type": "live_transcript",
+                    "role": "user",
+                    "turn": 3,
+                    "text": "hello",
+                    "final": False,
+                }
             ),
             LiveTranscriptEvent(role="user", turn=3, text="hello", final=False),
         )
@@ -242,20 +273,14 @@ class ProtocolParsingTests(unittest.TestCase):
             "assistantMessageEvent": {"type": "start", "partial": assistant},
         }
         events = [
-            parse_notification(
-                {"type": "message_start", "message": assistant, "messageId": "m-7"}
-            ),
+            parse_notification({"type": "message_start", "message": assistant, "messageId": "m-7"}),
             parse_notification(update),
-            parse_notification(
-                {"type": "message_end", "message": assistant, "messageId": "m-7"}
-            ),
+            parse_notification({"type": "message_end", "message": assistant, "messageId": "m-7"}),
         ]
 
         self.assertIsInstance(events[0], MessageStartEvent)
         self.assertIsInstance(events[2], MessageEndEvent)
-        self.assertEqual(
-            [getattr(event, "message_id") for event in events], ["m-7"] * 3
-        )
+        self.assertEqual([event.message_id for event in events], ["m-7"] * 3)
         legacy = parse_notification({"type": "message_end", "message": assistant})
         assert isinstance(legacy, MessageEndEvent)
         self.assertIsNone(legacy.message_id)
@@ -296,9 +321,7 @@ class ProtocolParsingTests(unittest.TestCase):
         )
 
     def test_parse_session_settled_notification(self) -> None:
-        self.assertEqual(
-            parse_notification({"type": "session_settled"}), SessionSettledEvent()
-        )
+        self.assertEqual(parse_notification({"type": "session_settled"}), SessionSettledEvent())
 
     def test_parse_prompt_result_rejects_unknown_status(self) -> None:
         with self.assertRaises(ValueError):
@@ -406,9 +429,7 @@ class ProtocolParsingTests(unittest.TestCase):
         self.assertEqual(state.context_usage.context_window, 200000)
         self.assertEqual(state.context_usage.percent, 6.1725)
         assert state.model is not None and state.model.thinking is not None
-        self.assertEqual(
-            state.model.thinking.efforts, ("minimal", "low", "medium", "high")
-        )
+        self.assertEqual(state.model.thinking.efforts, ("minimal", "low", "medium", "high"))
         self.assertEqual(state.model.thinking.mode, "effort")
         self.assertEqual(state.model.thinking.default_level, "medium")
         self.assertEqual(state.model.thinking.effort_map, {"high": "xhigh"})
@@ -759,9 +780,7 @@ class ProtocolParsingTests(unittest.TestCase):
 
     def test_parse_extension_ui_request_rejects_invalid_method(self) -> None:
         with self.assertRaises(ValueError):
-            parse_notification(
-                {"type": "extension_ui_request", "id": "ui-1", "method": "launch"}
-            )
+            parse_notification({"type": "extension_ui_request", "id": "ui-1", "method": "launch"})
 
     def test_parse_notification_deep_clones_nested_messages(self) -> None:
         payload = {

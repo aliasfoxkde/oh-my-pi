@@ -7,8 +7,9 @@ about specific protocol types.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Callable, Mapping, TypeAlias, TypeVar, cast
+from typing import TypeAlias, TypeVar, cast
 
 JsonPrimitive: TypeAlias = str | int | float | bool | None
 JsonValue: TypeAlias = JsonPrimitive | list["JsonValue"] | dict[str, "JsonValue"]
@@ -159,9 +160,7 @@ def optional(payload: Mapping[str, object], key: str, decode: Decoder[T], path: 
     return None if value is None else decode(value, f"{path}.{key}")
 
 
-def defaulted(
-    payload: Mapping[str, object], key: str, decode: Decoder[T], path: str, default: T
-) -> T:
+def defaulted(payload: Mapping[str, object], key: str, decode: Decoder[T], path: str, default: T) -> T:
     """Decodes `key`, or returns `default` when an older server omitted it."""
     return default if key not in payload else decode(payload[key], f"{path}.{key}")
 

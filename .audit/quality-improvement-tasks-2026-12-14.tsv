@@ -4,7 +4,7 @@ Q0.2	0	P1	Fetch upstream and move implementation to a unique branch based on cur
 Q0.3	0	P1	Refresh host pressure, active jobs, filesystem capacity, repository remotes, workflows, and package gates	Q0.2	in_progress	Record dated evidence and defer expensive work when resource policy requires
 Q0.4	0	P2	Inspect the recent failed native TypeScript CI job and classify flaky versus deterministic	Q0.3	pending	Run 49229356866 failed job 151449869917 at the native/unit bucket; matching job passed in 49230758750, but failed log is unavailable and root cause is unproven
 Q1.1	1	P1	Pin cachix/install-nix-action to a verified immutable SHA	Q0.2	done	nix.yml uses verified v31.11.5 SHA; actionlint passes
-Q1.2	1	P1	Add Python SDK and RoboOMP web test/lint/type/build jobs to CI	Q0.3	in_progress	GitHub/GitForge run passes Python 3.11/3.12, Ruff, web tests, types, and build on pushed commit
+Q1.2	1	P1	Add Python SDK and RoboOMP web test/lint/type/build jobs to CI	Q0.3	in_progress	Ruff check/format pass locally with tracked package config; Python/web tests, type check, build, and a CI receipt remain pending
 Q1.3	1	P2	Decide whether Rust tests should run on PRs or remain post-merge for cost reasons	Q0.3	pending	Document risk/cost evidence and maintainers' chosen pre-merge contract
 Q1.4	1	P1	Validate workflow syntax and local GitForge CI integration	Q1.1,Q1.2	blocked_on_auth	actionlint passes; establish authorized GitForge auth and runner access, then retain a run receipt
 Q2.1	2	P1	Measure TypeScript line/function coverage by CI bucket	Q0.3	pending	Reproducible report includes scope, excluded generated files, and per-package metrics
