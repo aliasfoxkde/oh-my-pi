@@ -24,11 +24,12 @@ commits. A skipped or resource-deferred check remains pending.
 - Work began from upstream `main` commit `5ab17fa19e` (version 19.6.1) on branch
   `quality/systematic-quality-2026-12-14`. The previous audit branch and its initial audit
   checkpoint remain preserved and pushed to the fork.
-- The branch has since merged current `origin/main` at `16d329db66`, including upstream commit
-  `8d3884d2fd` for dialog focus. The merge is local pending the next checkpoint push. GitHub reports
-  Actions enabled on the fork but zero workflows on its default branch, so no hosted run is
-  available for this pushed feature branch. Do not treat `gh run list` returning an empty array as a
-  green result.
+- The branch has since merged current `origin/main` through `0bc4fde72f`. This includes upstream
+  dialog-focus commit `8d3884d2fd` and the merged JSON-module bundling fix from PR #22850. The
+  latest upstream PR is merged; its API status-check list is empty, so that is not test evidence.
+  GitHub reports Actions enabled on the fork but zero workflows on its default branch, so no hosted
+  run is available for this pushed feature branch. Do not treat `gh run list` returning an empty
+  array as a green result.
 - At the 01:45 CST resource sample, load was 12.80/12.44/23.78, all 23 GiB of swap was used, `/tmp`
   was 43% used, `/nas` 76% used, and I/O PSI was 17.05% some / 12.94% full over 10 seconds. Other
   Rust builds were active. Expensive local scans, full test suites, and builds are deferred until a
@@ -53,13 +54,23 @@ commits. A skipped or resource-deferred check remains pending.
   [49230758750](https://github.com/can1357/oh-my-pi/actions/runs/49230758750), but the failed job
   log endpoint returned no content. This narrows the failure to that bucket but does not establish a
   root cause; Q0.4 remains open.
-- Workflows pin actions to full SHAs except `.github/workflows/nix.yml:46`, which references mutable
-  `cachix/install-nix-action@v31`.
-- `package.json` defines `test:py`, `lint:py`, and RoboOMP web tests/builds, but the current
-  `.github/workflows/` has no Python/RoboOMP web test workflow and `ci.yml` does not run `test:py`.
+- The starting tree used mutable `cachix/install-nix-action@v31`; Q1.1 now pins its verified v31.11.5
+  commit SHA. Python/RoboOMP CI did not exist at baseline; `.github/workflows/ci-python.yml` now
+  tests Python 3.11/3.12 and runs RoboOMP web tests, type-check, and build. Local suites pass, but
+  the pushed fork exposes zero workflows on its default branch, so no hosted receipt is available.
 - Current CI has substantial coverage of linting, type checking, Rust, TypeScript, native addons,
   CLI smoke, install methods, and release binaries. The inspected workflow/scripts do not establish
   a repo-wide test coverage percentage or enforce a 99% coverage threshold.
+- Coverage.py 7.18.0 is now pinned in the Python SDK and RoboOMP development extras. The first SDK
+  measurement ran 113 tests and covered all tracked `omp_rpc` source, including generated
+  `_wire.py`: 85.7% statement coverage and 66.0% branch coverage. Excluding `_wire.py` for comparison
+  gives 85.5% statements and 69.7% branches; it remains included in the raw result because it
+  implements the SDK's runtime parser contract. The module report identifies `_wire.py` branch
+  coverage at 42.7%, `client.py` at 69.2%, and `protocol.py` at 68.8%. RoboOMP coverage is pending
+  a lower host I/O pressure window. The first SDK measurement predates the new SDK-local pytest
+  config and dev extra, so Q2.3.1 remains open for a warning-free rerun and retained report.
+  Coverage.py 7.18.0 was released Nov. 29, 2026
+  ([PyPI release](https://pypi.org/project/coverage/7.18.0/)).
 - `packages/collab-web` has unit/DOM and local relay tests plus a production build. No dedicated
   browser E2E or WCAG gate was found in its package workflow. `packages/coding-agent` contains an
   axe-core audit utility, which is not evidence that every shipped web page is audited.
@@ -207,6 +218,9 @@ commits. A skipped or resource-deferred check remains pending.
 
 - **Work:** Q2.1–Q2.4 measure TypeScript, Rust, Python coverage and inventory test levels; Q2.5 sets
   staged package thresholds toward the 99% owned-code target.
+- **Python sequence:** Q2.3.1 reruns the SDK baseline after its package-local pytest config and
+  retains per-module evidence; Q2.3.2 measures RoboOMP after I/O pressure recovers; Q2.3.3 reviews
+  generated `_wire.py` and the uncovered parser/client branches before exclusions or thresholds.
 - **Gate:** Reproducible per-language reports exist; exclusions are reviewed; executable thresholds
   pass in CI.
 

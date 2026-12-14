@@ -1,6 +1,6 @@
 id	phase	priority	task	depends_on	status	acceptance
 Q0.1	0	P1	Commit and push the prior system-audit snapshot to preserve the starting state	-	done	Commit 170839587c exists on the fork audit branch
-Q0.2	0	P1	Fetch upstream and move implementation to a unique branch based on current main	Q0.1	done	Started from 5ab17fa19e; merged current origin/main parent 16d329db and upstream fix 8d3884d2
+Q0.2	0	P1	Fetch upstream and move implementation to a unique branch based on current main	Q0.1	done	Started from 5ab17fa19e; merged latest origin/main through 0bc4fde7 with upstream fixes included
 Q0.3	0	P1	Refresh host, repo, CI, and resource baseline	Q0.2	in_progress	Dated pressure, active-job, disk, remote, workflow, and gate evidence recorded.
 Q0.4	0	P2	Classify the recent failed native TypeScript CI job	Q0.3	pending	Disposition cites the exact failed and passing runs; unresolved cause stays open.
 Q1.1	1	P1	Pin cachix/install-nix-action to a verified immutable SHA	Q0.2	done	nix.yml uses verified v31.11.5 SHA; actionlint passes
@@ -11,7 +11,10 @@ Q1.5	1	P1	Pin Ruff for reproducible Python linting	Q1.2	done	Exact Ruff 0.17.7 p
 Q1.6	1	P2	Remove Python test-runtime deprecations	Q1.2	done	RoboOMP full suite passes 753 tests with 4 documented gated skips and no warnings; proxy tests pass with deprecations treated as errors.
 Q2.1	2	P1	Measure TypeScript line/function coverage by CI bucket	Q0.3	pending	Reproducible report includes scope, excluded generated files, and per-package metrics
 Q2.2	2	P1	Measure Rust line/region/function coverage with the pinned toolchain	Q0.3	pending	Reproducible coverage receipt, reviewed source scope, no synthetic or ignored metrics
-Q2.3	2	P1	Measure Python line/branch coverage for omp-rpc and RoboOMP	Q1.2	pending	Coverage report identifies modules and untested branches
+Q2.3	2	P1	Measure Python line/branch coverage for omp-rpc and RoboOMP	Q1.2	in_progress	SDK baseline is recorded (85.7% statements/66.0% branches); RoboOMP report and final exclusions/thresholds remain open.
+Q2.3.1	2	P1	Finalize omp-rpc line/branch baseline	Q2.3	in_progress	Re-run with SDK pytest config, retain versioned per-module report, and verify no warnings.
+Q2.3.2	2	P1	Measure RoboOMP line/branch baseline	Q2.3	pending	Full suite coverage report includes module and branch counts with skipped integration tests disclosed.
+Q2.3.3	2	P1	Review generated SDK parser and uncovered branch targets	Q2.3.1	pending	Compare raw and generated-excluded metrics; each proposed exclusion or new contract test has evidence.
 Q2.4	2	P1	Inventory tests by package and test level	Q2.1,Q2.2,Q2.3	pending	Unit, contract, integration, smoke, and E2E gaps have IDs and acceptance criteria
 Q2.5	2	P1	Set staged per-package thresholds and a path toward 99% owned-source coverage	Q2.4	pending	Thresholds executable; only reviewed scope excluded; thresholds pass in CI
 Q3.1	3	P1	Map journeys across install, CLI, RPC/SDK, relay, native addons, and web clients	Q0.3	pending	Each supported journey has an E2E scenario and observable expected outcome
