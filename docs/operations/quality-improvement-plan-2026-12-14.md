@@ -91,16 +91,18 @@ commits. A skipped or resource-deferred check remains pending.
 - Current CI has substantial coverage of linting, type checking, Rust, TypeScript, native addons,
   CLI smoke, install methods, and release binaries. The inspected workflow/scripts do not establish
   a repo-wide test coverage percentage or enforce a 99% coverage threshold.
-- Coverage.py 7.18.0 is now pinned in the Python SDK and RoboOMP development extras. The first SDK
-  measurement ran 113 tests and covered all tracked `omp_rpc` source, including generated
-  `_wire.py`: 85.7% statement coverage and 66.0% branch coverage. Excluding `_wire.py` for comparison
-  gives 85.5% statements and 69.7% branches; it remains included in the raw result because it
-  implements the SDK's runtime parser contract. The module report identifies `_wire.py` branch
-  coverage at 42.7%, `client.py` at 69.2%, and `protocol.py` at 68.8%. RoboOMP coverage is pending
-  a lower host I/O pressure window. The first SDK measurement predates the new SDK-local pytest
-  config and dev extra, so Q2.3.1 remains open for a warning-free rerun and retained report.
-  Coverage.py 7.18.0 was released Nov. 29, 2026
-  ([PyPI release](https://pypi.org/project/coverage/7.18.0/)).
+- Coverage.py 7.18.0 is pinned in the Python SDK and RoboOMP development extras. The warning-free
+  SDK rerun passed 113 tests on Python 3.11.14 with the package-local pytest config. With generated
+  `_wire.py` included, coverage is 85.6% statements, 65.8% branches, and 83.0% combined; its raw
+  per-line report is committed under `.audit/`. Per-module gaps include `_wire.py` at 42.7% branch,
+  `client.py` at 69.0%, `host_tools.py` at 50.0%, and `protocol.py` at 68.8%. Q2.3.1 is complete;
+  RoboOMP's full non-opt-in suite passed 759 tests with 4 documented skips. Its report is
+  82.4% statements and 71.4% branches (79.9% combined); `tasks.py` is at 67.3%, `worker.py` at
+  76.1%, and `host_tools.py` at 76.2%. `cli.py` is now at 45.1% and `logging_config.py` at 92.0%;
+  `__main__.py` and `proxy/__main__.py` remain at zero measured coverage. Q2.3.1 and Q2.3.2 are
+  complete; the uncovered SDK and RoboOMP
+  branches still need contract review before proposing tests or exclusions. Coverage.py 7.18.0 was
+  released Nov. 29, 2026 ([PyPI release](https://pypi.org/project/coverage/7.18.0/)).
 - `packages/collab-web` has unit/DOM and local relay tests plus a production build. No dedicated
   browser E2E or WCAG gate was found in its package workflow. `packages/coding-agent` contains an
   axe-core audit utility, which is not evidence that every shipped web page is audited.
@@ -250,9 +252,10 @@ commits. A skipped or resource-deferred check remains pending.
 
 - **Work:** Q2.1–Q2.4 measure TypeScript, Rust, Python coverage and inventory test levels; Q2.5 sets
   staged package thresholds toward the 99% owned-code target.
-- **Python sequence:** Q2.3.1 reruns the SDK baseline after its package-local pytest config and
-  retains per-module evidence; Q2.3.2 measures RoboOMP after I/O pressure recovers; Q2.3.3 reviews
-  generated `_wire.py` and the uncovered parser/client branches before exclusions or thresholds.
+- **Python sequence:** Q2.3.1 and Q2.3.2 have committed per-module evidence; Q2.3.3 reviews
+  generated `_wire.py`; Q2.3.4 maps uncovered SDK client/protocol/host-tool branches; Q2.3.5
+  reviews RoboOMP CLI/logging entry contracts and subprocess coverage; Q2.3.6 maps the lowest
+  RoboOMP modules to consumer behavior before tests or thresholds.
 - **Gate:** Reproducible per-language reports exist; exclusions are reviewed; executable thresholds
   pass in CI.
 

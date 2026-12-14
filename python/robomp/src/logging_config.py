@@ -133,6 +133,7 @@ class _MuteDashboardPolling(logging.Filter):
         return True
 
 
+_ACCESS_FILTER = _MuteDashboardPolling()
 _INITIALIZED = False
 
 
@@ -163,13 +164,14 @@ def configure_logging(log_dir: Path | None = None, level: int = logging.INFO) ->
 
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
-    logging.getLogger("uvicorn.access").addFilter(_MuteDashboardPolling())
+    logging.getLogger("uvicorn.access").addFilter(_ACCESS_FILTER)
     _INITIALIZED = True
 
 
 def reset_logging_for_tests() -> None:
     global _INITIALIZED
     _INITIALIZED = False
+    logging.getLogger("uvicorn.access").removeFilter(_ACCESS_FILTER)
     root = logging.getLogger()
     for handler in list(root.handlers):
         root.removeHandler(handler)

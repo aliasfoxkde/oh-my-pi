@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -9,6 +11,7 @@ import pytest
 from robomp.config import Settings, reset_settings_cache
 from robomp.dashboard import reset_index_cache, static_dir
 from robomp.db import Database, close_database
+from robomp.logging_config import reset_logging_for_tests
 
 # Minimum HTML the dashboard handler needs to render: `<title>` plus a script
 # block carrying the `__ROBOMP_CONFIG__` sentinel. The real Vite-built bundle
@@ -120,6 +123,21 @@ def env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, str]:
     yield env
     reset_settings_cache()
     close_database()
+
+
+@pytest.fixture
+def isolated_logging() -> Iterator[None]:
+    """Restore process logging state after commands configure application logging."""
+    root = logging.getLogger()
+    handlers = tuple(root.handlers)
+    level = root.level
+    yield
+    reset_logging_for_tests()
+    for handler in tuple(root.handlers):
+        root.removeHandler(handler)
+    for handler in handlers:
+        root.addHandler(handler)
+    root.setLevel(level)
 
 
 @pytest.fixture
