@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "site/src/styles.css"
+        ],
+        "createdAt": "2026-12-14T08:08:00.175Z",
+        "reason": "Agent: documented sunray sweep is an intentional animated eyebrow accent, and animation is limited to no-preference users"
+      }
+    ]
+  }
+}
