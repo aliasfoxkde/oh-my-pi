@@ -25,7 +25,7 @@ Q5.2	5	P2	Audit public API docs, contributor docs, release docs, and generated-f
 Q5.3	5	P2	Evaluate Markdown, links, spelling, and documentation completeness gates	Q5.2	pending	Useful checks are added and run locally and in CI with bounded scopes
 Q5.4	5	P2	Preserve intentional client/package duplication; remove only proven same-contract duplication	Q5.1	pending	Refactors document shared ownership and preserve independent lifecycle boundaries
 Q6.1	6	P1	Refresh OMP Fedora Pro and T5500 routing, readiness, and fallback behavior	Q0.3	pending	Actual OMP requests confirm role routing and failure fallback
-Q6.2	6	P1	Verify OpenCodifier execution and BigData retrieval through intended profiles	Q0.3	pending	Each route completes a read-only query with correct provider/tool identity
+Q6.2	6	P1	Verify OpenCodifier execution and BigData retrieval through intended profiles	Q0.3	in_progress	OpenCodifier's actual MCP gate succeeds; BigData transport is healthy but OMP/OpenCodifier retrieval searches return empty, so identify and verify the ingestion/index gap
 Q6.3	6	P1	Refresh Amortyx research/verifier behavior and confirm auth boundary	Q0.3	in_progress	Research service now passes 14/14 sources with no failures; verifier repeatedly fails because core 8787 /dashboard returns 200 without credentials, although six fleet ports and external auth proxy reject/redirect unauthenticated access
 Q6.4	6	P1	Confirm GitForge repository visibility and anonymous Git policy	Q0.3	pending	Owner policy, reachable interfaces, and anonymous/authenticated access recorded
 Q6.5	6	P2	Verify memory pruning and investigate missed runs, duplicates, and dangling edges	Q0.3	pending	Maintenance receipt reviewed; cleanup is allowlist-scoped and evidence-backed
