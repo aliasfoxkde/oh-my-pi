@@ -78,7 +78,10 @@ commits. A skipped or resource-deferred check remains pending.
   schema. The final separate runs pass: omp-rpc 113/113; RoboOMP 753 passed, 4 skipped. RoboOMP
   still emits three deprecation warnings: Starlette's deprecated 413 status alias at two call sites
   and a dependency-level httpx/Starlette TestClient warning. Q1.2 remains in progress until the
-  exact commit's GitHub Actions receipt is green.
+  exact commit's GitHub Actions receipt is green. RoboOMP web's 27 tests and production build pass.
+  Its type-check command now names `tsconfig.json`, matching other packages, but this host's Bun
+  1.4.0 predates the built-in checker used by the repo; GitHub CI pins Bun 1.4.5, so local type
+  validation remains pending that compatible runtime.
 - A standards/spec review of commit `0cc921c6ff` found no behavioral issue in the Ruff formatting or
   exception-chain change, but identified that Ruff itself was still floating at `>=0.13`. RoboOMP
   now pins Ruff to 0.17.7, the latest verified release published 2026-12-10. The exact pinned

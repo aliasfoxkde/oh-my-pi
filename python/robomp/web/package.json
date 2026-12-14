@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check:types": "bun check --no-script",
+    "check:types": "bun check --no-script -p tsconfig.json",
     "test": "bun test"
   },
   "dependencies": {
