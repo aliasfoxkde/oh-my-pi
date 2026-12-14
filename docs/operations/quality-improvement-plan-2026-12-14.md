@@ -106,8 +106,10 @@ commits. A skipped or resource-deferred check remains pending.
   axe-core audit utility, which is not evidence that every shipped web page is audited.
 - Local Aegis is installed, but no repo-owned Aegis CI gate/baseline is present in the current
   upstream tree. Targeted production-profile scans of the two changed workflow files returned zero
-  findings; Aegis reported YAML AST analysis unsupported. The full tracked-repo scan remains pending
-  under the host pressure gate.
+  findings; Aegis reported YAML AST analysis unsupported. A full working-tree production scan has
+  now run; its large false-positive surface and two required UTF-8 failures are documented in
+  [the Aegis report](aegis-audit-2026-12-14.md). Q4.1 and Q4.2 remain open pending bounded source
+  scope and manual triage.
 - Local GitForge API health returns 200, but its CLI reports no token; `gitforge pipeline --list`
   returns 401 and this checkout has no `.gitforge.yml`. `gitforge-lane-watchdog.service` is failed
   because the runners check returns forbidden; its latest status report showed 50 runs, no queued
@@ -263,9 +265,10 @@ commits. A skipped or resource-deferred check remains pending.
 
 ### Phase 4 — Aegis and security
 
-- **Work:** Q4.1 is in progress: scoped MCP receipts exist, but the server ignored the requested
-  production profile and full scan awaits managed admission; Q4.2 triages findings; Q4.3 fixes
-  confirmed risks; Q4.4 evaluates a production Aegis job profile.
+- **Work:** Q4.1 has a full-tree receipt but still needs a bounded tracked-source pass because two
+  required files failed UTF-8 decoding and many analyzer units are unsupported. Q4.2 tracks
+  credential, exploit-path, and PII triage separately. Q4.3 evaluates a public CI gate only after
+  the scanner scope and findings are reviewable.
 - **Gate:** A retained production-profile full-scope receipt exists; each finding has a fix or
   evidence-based disposition.
 
@@ -350,6 +353,27 @@ complete conformance claim.
    local job system, one bounded job at a time.
 
 ## External evidence and limits
+
+### Infrastructure refresh — 2026-12-14
+
+- GitHub CLI authentication is currently available for `aliasfoxkde`, but `gh run list` for
+  `quality/systematic-quality-2026-12-14` returned no runs. The pushed branch therefore has no
+  hosted CI receipt. GitForge remains unauthenticated (`gitforge auth --status` reports no token;
+  `gitforge pipeline --list` returns 401).
+- A read-only local GitForge database check found an active push run for `refs/heads/main` at
+  commit `fcbe5308`; Node lint, type check, and build had succeeded while `test-node` was still
+  running and later jobs remained pending. This is a live unrelated run, not evidence for the
+  quality branch. No pipeline was created or modified.
+- Fedora currently serves the Qwen4 Turbo model from enabled `basalt-qwen4.service`; the Pro
+  backend unit `basalt-pro.service` is installed but inactive and disabled. Its configured 19.6 GB
+  model artifact exists. Fedora Pro requests through the configured proxy return 503 while the
+  backend is stopped.
+- The Turbo service currently consumes about 15.1 GiB of 15.9 GiB GPU memory and its slot endpoint
+  showed seven of eight slots processing at the latest check. Do not start Pro or stop Turbo during
+  active slots. Q6.1's next step is a controlled idle-time handoff with an immediate health and
+  OMP smoke check and a documented rollback to Turbo if Pro cannot load or answer.
+- T5500 Turbo remains available; a short OMP print request from `/tmp` succeeded with
+  `--thinking=off`. Fedora Pro primary readiness and fallback are still not verified.
 
 The source-of-truth tree is upstream `main` commit `5ab17fa19e`; the historical integration audit is
 preserved on the separate audit branch. Findings in this plan are observations about that commit,

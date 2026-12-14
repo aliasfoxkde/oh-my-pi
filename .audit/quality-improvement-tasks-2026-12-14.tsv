@@ -22,14 +22,22 @@ Q3.2	3	P1	Run and repair install-method, CLI smoke, and release-binary smoke cov
 Q3.3	3	P1	Add real-browser E2E coverage for collab-web and RoboOMP web journeys	Q3.1,Q1.2	pending	Tests exercise built pages and real browser behavior without fake provider replies
 Q3.4	3	P1	Audit in-scope web pages against WCAG 2.1 AAA and review WCAG 2.2 additions	Q3.3	pending	Criterion matrix includes keyboard, zoom, semantics, contrast, manual review, and findings
 Q3.5	3	P2	Record accessibility exceptions and evidence without an unsupported blanket claim	Q3.4	pending	Each unmet or inapplicable criterion has rationale, owner, and follow-up
-Q4.1	4	P1	Run full tracked-source Aegis scan	Q0.3	in_progress	Retain a production-profile receipt listing scope, findings, and unsupported analyzers.
-Q4.2	4	P1	Triage Aegis findings and fix confirmed risks without hiding baseline shifts	Q4.1	pending	Every finding fixed or explicitly dispositioned with evidence
-Q4.3	4	P2	Evaluate a reproducible Aegis gate for public CI	Q4.2	pending	Gate is self-contained, versioned, baseline-safe, and independent of private host state
+Q4.1	4	P1	Run full tracked-source Aegis scan	Q0.3	in_progress	Full-tree scan receipt captured; required UTF-8 failures and unsupported source analyzers remain to resolve in a bounded tracked-source scan.
+Q4.1.1	4	P1	Capture a full-tree production Aegis scan receipt	Q4.1	done	Aegis 0.6.3 scanned 12,586 files; receipt hash and aggregate findings are recorded in the Aegis audit report.
+Q4.1.2	4	P1	Resolve Aegis scan scope, decode failures, and unsupported source analyzers	Q4.1.1	pending	Bounded tracked-source scan completes required units; each failure or unsupported analyzer has a scoped disposition.
+Q4.2	4	P1	Triage Aegis findings and fix confirmed risks without hiding baseline shifts	Q4.1	in_progress	Every critical/high source finding is fixed or dispositioned with evidence and an observable acceptance condition.
+Q4.2.1	4	P0	Disposition secret and credential findings	Q4.1.1	pending	All high/critical secret findings are classified; any exposed credential is removed and rotated.
+Q4.2.2	4	P1	Trace injection, SSRF, XSS, traversal, and upload findings to their sinks	Q4.1.1	pending	Every high/critical security finding has data-flow evidence and a regression check where a defect is confirmed.
+Q4.2.3	4	P1	Review PII and compliance findings in generated and fixture data	Q4.1.1	pending	Findings are classified with evidence; only narrow, reviewed scope exceptions are recorded.
+Q4.3	4	P2	Evaluate a reproducible Aegis gate for public CI	Q4.2	pending	Gate is self-contained, versioned, baseline-safe, and independent of private host state.
 Q5.1	5	P1	Review architecture and code smells package by package	Q0.3	pending	Each finding has stable ID, evidence, severity, impact, confidence, and contract acceptance
 Q5.2	5	P2	Audit public API docs, contributor docs, release docs, and generated-file instructions	Q5.1	pending	Outdated or conflicting guidance corrected; public package/API docs inventoried
 Q5.3	5	P2	Evaluate Markdown, links, spelling, and documentation completeness gates	Q5.2	pending	Useful checks are added and run locally and in CI with bounded scopes
 Q5.4	5	P2	Preserve intentional client/package duplication; remove only proven same-contract duplication	Q5.1	pending	Refactors document shared ownership and preserve independent lifecycle boundaries
-Q6.1	6	P1	Refresh OMP Fedora Pro and T5500 routing, readiness, and fallback behavior	Q0.3	in_progress	Actual OMP requests confirm role routing and failure fallback; Fedora Pro backend readiness and default request timeout remain unresolved.
+Q6.1	6	P1	Refresh OMP Fedora Pro and T5500 routing, readiness, and fallback behavior	Q0.3	in_progress	After safe GPU handoff, actual OMP requests confirm Fedora Pro primary, T5500 Turbo executor, and observed fallback; restore the prior backend if Pro fails health or inference checks.
+Q6.1.1	6	P1	Refresh Fedora and T5500 model-service topology and handoff prerequisites	Q6.1	done	Fedora Pro artifact, disabled unit, active Turbo unit, GPU usage, active slots, and T5500 OMP canary are recorded in the quality plan.
+Q6.1.2	6	P1	Hand off Fedora GPU capacity from Turbo to Pro at an idle point	Q6.1.1	pending	No Turbo slots are active; Pro starts, reports healthy and loaded, and rollback to Turbo is ready before handoff.
+Q6.1.3	6	P1	Verify OMP primary, executor, and fallback requests after handoff	Q6.1.2	pending	Live OMP canaries prove the role mapping and an observed fallback path without deadline expiry.
 Q6.2	6	P1	Verify OpenCodifier and BigData through intended profiles	Q0.3	in_progress	OpenCodifier gate passes; fix the BigData corpus/index gap and verify an OMP query.
 Q6.3	6	P1	Verify Amortyx research and authentication boundaries	Q0.3	in_progress	Research passes; positive and negative auth canaries pass on core and managed fleet.
 Q6.4	6	P1	Confirm GitForge repository visibility and anonymous Git policy	Q0.3	pending	Owner policy, reachable interfaces, and anonymous/authenticated access recorded
