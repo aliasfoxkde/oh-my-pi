@@ -29,7 +29,7 @@ Q5.1	5	P1	Review architecture and code smells package by package	Q0.3	pending	Ea
 Q5.2	5	P2	Audit public API docs, contributor docs, release docs, and generated-file instructions	Q5.1	pending	Outdated or conflicting guidance corrected; public package/API docs inventoried
 Q5.3	5	P2	Evaluate Markdown, links, spelling, and documentation completeness gates	Q5.2	pending	Useful checks are added and run locally and in CI with bounded scopes
 Q5.4	5	P2	Preserve intentional client/package duplication; remove only proven same-contract duplication	Q5.1	pending	Refactors document shared ownership and preserve independent lifecycle boundaries
-Q6.1	6	P1	Refresh OMP Fedora Pro and T5500 routing, readiness, and fallback behavior	Q0.3	pending	Actual OMP requests confirm role routing and failure fallback
+Q6.1	6	P1	Refresh OMP Fedora Pro and T5500 routing, readiness, and fallback behavior	Q0.3	in_progress	Actual OMP requests confirm role routing and failure fallback; Fedora Pro backend readiness and default request timeout remain unresolved.
 Q6.2	6	P1	Verify OpenCodifier and BigData through intended profiles	Q0.3	in_progress	OpenCodifier gate passes; fix the BigData corpus/index gap and verify an OMP query.
 Q6.3	6	P1	Verify Amortyx research and authentication boundaries	Q0.3	in_progress	Research passes; positive and negative auth canaries pass on core and managed fleet.
 Q6.4	6	P1	Confirm GitForge repository visibility and anonymous Git policy	Q0.3	pending	Owner policy, reachable interfaces, and anonymous/authenticated access recorded

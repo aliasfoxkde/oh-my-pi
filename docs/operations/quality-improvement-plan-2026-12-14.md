@@ -21,6 +21,36 @@ commits. A skipped or resource-deferred check remains pending.
 
 ## Baseline — observed 2026-12-14
 
+### Routing refresh — 04:10–04:17 CST
+
+- The worktree was clean at pushed checkpoint `c7d3f5317f`; current branch remains
+  `quality/systematic-quality-2026-12-14`.
+- OMP's active `glm` profile now has `fedora-proxy/Pro` as `modelRoles.default`, with the
+  `task` role explicitly set to `t5500-proxy/Turbo`. Profile parsing confirmed those values.
+- Both configured LAN `/v1/models` endpoints return promptly and advertise the configured names.
+  Fedora advertises `Turbo`, `Ultra`, `Lite`, `Pro`; T5500 advertises `Turbo`, `Ultra`, `Lite`,
+  `Test`, `Pro`. Discovery is not proof that each backend is loaded.
+- A direct Fedora Pro `/v1/chat/completions` request returned HTTP 503 after 12.7s with
+  `Pro backend is not running`. Fedora's `api-model-bridge.service` and `llama-proxy.service`
+  are active; the latter is described as capacity/measurement for Turbo, not evidence that Pro
+  is loaded. The `orca-model-poll.timer` is active and last poll exited successfully, but that
+  does not change Fedora Pro readiness.
+- A direct T5500 Turbo completion with default thinking consumed its 16-token cap in
+  `reasoning_content` and returned no user-visible content. With the endpoint's supported
+  `chat_template_kwargs.enable_thinking=false`, the same exact prompt returned `READY.` in
+  under one second. This confirms the executor service and its model are usable when thinking is
+  disabled for this short request.
+- The installed system CLI reports `omp/19.6.0`. From `/tmp`, an OMP print request explicitly
+  routed to T5500 Turbo with `--thinking=off` returned `READY.` (23.6s end-to-end). The same
+  no-model-override request exercised the Fedora Pro default but ended with `Deadline exceeded`
+  after 90s; its OMP log identifies `fedora-proxy/Pro` and an aborted session. Repository-local
+  print probes also stalled during model-request preparation until their deadlines. No successful
+  OMP request through Fedora Pro and no observed fallback to Fedora Turbo is established yet.
+- Task Q6.1 remains in progress. Next action is an owner-side Pro backend readiness check and a
+  controlled verification of retry/fallback semantics; do not claim the primary is production
+  ready until a real OMP request succeeds and the failure path is observed. Keep the requested
+  primary/executor assignments in place while this diagnosis is open.
+
 - Work began from upstream `main` commit `5ab17fa19e` (version 19.6.1) on branch
   `quality/systematic-quality-2026-12-14`. The previous audit branch and its initial audit
   checkpoint remain preserved and pushed to the fork.
