@@ -80,9 +80,14 @@ commits. A skipped or resource-deferred check remains pending.
   each package owns a `tests` namespace. The CI workflow now runs each suite in its own process,
   matching the existing `test:py` script. The first separate SDK run then exposed a stale fixture for
   `cache_warming_end` (missing required `method`); the fixture now follows the authoritative wire
-  schema. The final separate runs pass: omp-rpc 113/113; RoboOMP 753 passed, 4 skipped. RoboOMP
-  still emits three deprecation warnings: Starlette's deprecated 413 status alias at two call sites
-  and a dependency-level httpx/Starlette TestClient warning. Q1.2 remains in progress until the
+  schema. The final separate runs pass: omp-rpc 113/113; RoboOMP 753 passed, 4 skipped. The initial
+  RoboOMP run surfaced three deprecations. They are now fixed: the 413 response uses the standard
+  library status enum, pytest-asyncio has a supported minimum and explicit function fixture scope,
+  and its Starlette TestClient extra `httpx2` is installed for tests. The affected proxy tests pass
+  with deprecations treated as errors; the full 753-test run passes without warnings. The
+  pytest-asyncio option was added in 0.24 ([configuration docs](https://pytest-asyncio.readthedocs.io/en/v0.24.0/reference/configuration.html));
+  Starlette recommends `httpx2` for TestClient ([docs](https://starlette.dev/testclient/)). Q1.2
+  remains in progress until the
   exact commit's GitHub Actions receipt is green. RoboOMP web's 27 tests, 32-file type check, and
   production build all pass under Bun 1.4.5, matching the version pinned in the repo workflow. The
   official release zip was verified against its published SHA-256 before use. The host's default Bun

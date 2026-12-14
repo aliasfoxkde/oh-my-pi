@@ -8,6 +8,7 @@ Q1.2	1	P1	Add Python SDK and RoboOMP web CI jobs	Q0.3	in_progress	Python suites 
 Q1.3	1	P2	Decide whether Rust tests should run on PRs or remain post-merge for cost reasons	Q0.3	pending	Document risk/cost evidence and maintainers' chosen pre-merge contract
 Q1.4	1	P1	Validate workflow syntax and local GitForge CI integration	Q1.1,Q1.2	blocked_on_auth	actionlint passes; establish authorized GitForge auth and runner access, then retain a run receipt
 Q1.5	1	P1	Pin Ruff for reproducible Python linting	Q1.2	done	Exact Ruff 0.17.7 passes Python lint and format; version bumps remain reviewable.
+Q1.6	1	P2	Remove Python test-runtime deprecations	Q1.2	done	RoboOMP full suite passes 753 tests with 4 documented gated skips and no warnings; proxy tests pass with deprecations treated as errors.
 Q2.1	2	P1	Measure TypeScript line/function coverage by CI bucket	Q0.3	pending	Reproducible report includes scope, excluded generated files, and per-package metrics
 Q2.2	2	P1	Measure Rust line/region/function coverage with the pinned toolchain	Q0.3	pending	Reproducible coverage receipt, reviewed source scope, no synthetic or ignored metrics
 Q2.3	2	P1	Measure Python line/branch coverage for omp-rpc and RoboOMP	Q1.2	pending	Coverage report identifies modules and untested branches

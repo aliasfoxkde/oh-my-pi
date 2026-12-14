@@ -19,6 +19,7 @@ import subprocess
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass
+from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -56,6 +57,7 @@ from robomp.sandbox import _safe_directory_env, _slot_subprocess_kwargs
 from robomp.sandbox import workspace_key as compute_workspace_key
 
 log = logging.getLogger(__name__)
+_PAYLOAD_TOO_LARGE = HTTPStatus(413)
 
 
 def _serialize(obj: Any) -> Any:
@@ -412,7 +414,7 @@ def create_proxy_app(settings: Settings) -> FastAPI:
             except ValueError as exc:
                 raise HTTPException(400, "invalid content-length") from exc
             if declared > max_bytes:
-                raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "request body too large")
+                raise HTTPException(_PAYLOAD_TOO_LARGE, "request body too large")
         chunks: list[bytes] = []
         total = 0
         async for chunk in request.stream():
@@ -420,7 +422,7 @@ def create_proxy_app(settings: Settings) -> FastAPI:
                 continue
             total += len(chunk)
             if total > max_bytes:
-                raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "request body too large")
+                raise HTTPException(_PAYLOAD_TOO_LARGE, "request body too large")
             chunks.append(chunk)
         body = b"".join(chunks)
         # Starlette's `request.body()` / `request.json()` re-read from
