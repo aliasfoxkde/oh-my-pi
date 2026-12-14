@@ -1,12 +1,13 @@
 id	phase	priority	task	depends_on	status	acceptance
 Q0.1	0	P1	Commit and push the prior system-audit snapshot to preserve the starting state	-	done	Commit 170839587c exists on the fork audit branch
 Q0.2	0	P1	Fetch upstream and move implementation to a unique branch based on current main	Q0.1	done	quality/systematic-quality-2026-12-14 tracks origin/main at 5ab17fa19e
-Q0.3	0	P1	Refresh host pressure, active jobs, filesystem capacity, repository remotes, workflows, and package gates	Q0.2	in_progress	Record dated evidence and defer expensive work when resource policy requires
-Q0.4	0	P2	Inspect the recent failed native TypeScript CI job and classify flaky versus deterministic	Q0.3	pending	Run 49229356866 failed job 151449869917 at the native/unit bucket; matching job passed in 49230758750, but failed log is unavailable and root cause is unproven
+Q0.3	0	P1	Refresh host, repo, CI, and resource baseline	Q0.2	in_progress	Dated pressure, active-job, disk, remote, workflow, and gate evidence recorded.
+Q0.4	0	P2	Classify the recent failed native TypeScript CI job	Q0.3	pending	Disposition cites the exact failed and passing runs; unresolved cause stays open.
 Q1.1	1	P1	Pin cachix/install-nix-action to a verified immutable SHA	Q0.2	done	nix.yml uses verified v31.11.5 SHA; actionlint passes
-Q1.2	1	P1	Add Python SDK and RoboOMP web test/lint/type/build jobs to CI	Q0.3	in_progress	Ruff check/format pass locally with tracked package config; Python/web tests, type check, build, and a CI receipt remain pending
+Q1.2	1	P1	Add Python SDK and RoboOMP web CI jobs	Q0.3	in_progress	Separate Python suite runs pass; Ruff and web gates pass with an exact-commit CI receipt.
 Q1.3	1	P2	Decide whether Rust tests should run on PRs or remain post-merge for cost reasons	Q0.3	pending	Document risk/cost evidence and maintainers' chosen pre-merge contract
 Q1.4	1	P1	Validate workflow syntax and local GitForge CI integration	Q1.1,Q1.2	blocked_on_auth	actionlint passes; establish authorized GitForge auth and runner access, then retain a run receipt
+Q1.5	1	P1	Pin Ruff for reproducible Python linting	Q1.2	done	Exact Ruff 0.17.7 passes Python lint and format; version bumps remain reviewable.
 Q2.1	2	P1	Measure TypeScript line/function coverage by CI bucket	Q0.3	pending	Reproducible report includes scope, excluded generated files, and per-package metrics
 Q2.2	2	P1	Measure Rust line/region/function coverage with the pinned toolchain	Q0.3	pending	Reproducible coverage receipt, reviewed source scope, no synthetic or ignored metrics
 Q2.3	2	P1	Measure Python line/branch coverage for omp-rpc and RoboOMP	Q1.2	pending	Coverage report identifies modules and untested branches
@@ -17,7 +18,7 @@ Q3.2	3	P1	Run and repair install-method, CLI smoke, and release-binary smoke cov
 Q3.3	3	P1	Add real-browser E2E coverage for collab-web and RoboOMP web journeys	Q3.1,Q1.2	pending	Tests exercise built pages and real browser behavior without fake provider replies
 Q3.4	3	P1	Audit in-scope web pages against WCAG 2.1 AAA and review WCAG 2.2 additions	Q3.3	pending	Criterion matrix includes keyboard, zoom, semantics, contrast, manual review, and findings
 Q3.5	3	P2	Record accessibility exceptions and evidence without an unsupported blanket claim	Q3.4	pending	Each unmet or inapplicable criterion has rationale, owner, and follow-up
-Q4.1	4	P1	Run full tracked-source Aegis scan after pressure recovers	Q0.3	pending	Pinned scanner receipt lists files, severities, findings, and unsupported analyzers
+Q4.1	4	P1	Run full tracked-source Aegis scan	Q0.3	in_progress	Retain a production-profile receipt listing scope, findings, and unsupported analyzers.
 Q4.2	4	P1	Triage Aegis findings and fix confirmed risks without hiding baseline shifts	Q4.1	pending	Every finding fixed or explicitly dispositioned with evidence
 Q4.3	4	P2	Evaluate a reproducible Aegis gate for public CI	Q4.2	pending	Gate is self-contained, versioned, baseline-safe, and independent of private host state
 Q5.1	5	P1	Review architecture and code smells package by package	Q0.3	pending	Each finding has stable ID, evidence, severity, impact, confidence, and contract acceptance
@@ -25,14 +26,17 @@ Q5.2	5	P2	Audit public API docs, contributor docs, release docs, and generated-f
 Q5.3	5	P2	Evaluate Markdown, links, spelling, and documentation completeness gates	Q5.2	pending	Useful checks are added and run locally and in CI with bounded scopes
 Q5.4	5	P2	Preserve intentional client/package duplication; remove only proven same-contract duplication	Q5.1	pending	Refactors document shared ownership and preserve independent lifecycle boundaries
 Q6.1	6	P1	Refresh OMP Fedora Pro and T5500 routing, readiness, and fallback behavior	Q0.3	pending	Actual OMP requests confirm role routing and failure fallback
-Q6.2	6	P1	Verify OpenCodifier execution and BigData retrieval through intended profiles	Q0.3	in_progress	OpenCodifier's actual MCP gate succeeds; BigData transport is healthy but OMP/OpenCodifier retrieval searches return empty, so identify and verify the ingestion/index gap
-Q6.3	6	P1	Refresh Amortyx research/verifier behavior and confirm auth boundary	Q0.3	in_progress	Research service now passes 14/14 sources with no failures; verifier repeatedly fails because core 8787 /dashboard returns 200 without credentials, although six fleet ports and external auth proxy reject/redirect unauthenticated access
+Q6.2	6	P1	Verify OpenCodifier and BigData through intended profiles	Q0.3	in_progress	OpenCodifier gate passes; fix the BigData corpus/index gap and verify an OMP query.
+Q6.3	6	P1	Verify Amortyx research and authentication boundaries	Q0.3	in_progress	Research passes; positive and negative auth canaries pass on core and managed fleet.
 Q6.4	6	P1	Confirm GitForge repository visibility and anonymous Git policy	Q0.3	pending	Owner policy, reachable interfaces, and anonymous/authenticated access recorded
-Q6.5	6	P2	Verify memory pruning and investigate missed runs, duplicates, and dangling edges	Q0.3	pending	Maintenance receipt reviewed; cleanup is allowlist-scoped and evidence-backed
+Q6.5	6	P2	Audit memory pruning, retention, and graph integrity	Q0.3	in_progress	Review nightly receipts, retention scope, duplicate items, and dangling edges.
 Q6.6	6	P2	Verify skill/MCP discovery and actual activation in supported CLI clients	Q0.3	pending	Positive and near-miss activation canaries pass for each supported CLI
 Q7.1	7	P1	Run focused and full quality gates on the exact pushed commit	Q1.2,Q2.5,Q3.2,Q3.3,Q4.2,Q5.1	pending	All required checks are green with exact commit and receipts retained
 Q7.2	7	P1	Validate GitHub Actions and local GitForge CI on the promotion candidate	Q7.1	pending	Both systems validate the same tree and report authoritative results
 Q7.3	7	P1	Review full diff, task ledger, rollback plan, and clean worktree	Q7.2	pending	No unexplained diff or unresolved high-confidence blocker remains
 Q7.4	7	P1	Decide release/deployment eligibility after promotion	Q7.3	pending	No duplicate release; publish/deploy only through approved release path with rollback evidence
-Q6.7	6	P1	Diagnose GitForge runner-list permission and failed lane watchdog without restarting services	Q0.3	pending	Authorized runner visibility works or the intended restricted policy is documented with a successful alternative local gate
-Q6.8	6	P0	Restore systemd-managed Amortyx router authentication on 127.0.0.1:8787 after a safe handoff from its shadow OMP process	Q6.3	pending_owner_handoff	No-key /dashboard returns 401, authorized request succeeds, /health stays available, unit runs with AMORTYX_AUTH_ENFORCE=true, and the qualified start path owns the port; do not interrupt pts/52 without handoff
+Q6.7	6	P1	Diagnose GitForge runner visibility and watchdog failure	Q0.3	pending	Runner policy is documented and an authorized alternative gate has a retained receipt.
+Q6.8	6	P0	Restore Amortyx core auth after owner handoff	Q6.3	pending_owner_handoff	Unauthenticated dashboard 401; authorized dashboard and health pass; systemd owns the port.
+Q6.9	6	P1	Correct memory-nightly overdue-date reporting	Q6.5	done	Commit 8dba048e pushed; 13 tests and Ruff pass; report excludes today until 03:30.
+Q6.10	6	P1	Verify OMP context-memory project scope	Q6.5	pending	Same-project retrieval succeeds without cross-project leakage, or intended separation is verified.
+Q6.11	6	P1	Reconcile installed backend-hooks binary	Q0.3	pending	Managed artifact SHA is verified; controlled install and doctor confirm the intended binary.

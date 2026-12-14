@@ -54,7 +54,9 @@ jobs:
           python -m ruff check python sdk/python
           python -m ruff format --check python sdk/python
       - name: Test omp-rpc and RoboOMP
-        run: python -m pytest -x sdk/python/omp-rpc/tests python/robomp/tests
+        run: |
+          python -m pytest -x sdk/python/omp-rpc/tests
+          python -m pytest -x python/robomp/tests
 
   robomp_web:
     name: RoboOMP web tests, types, and build

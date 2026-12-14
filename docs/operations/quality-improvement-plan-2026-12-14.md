@@ -2,72 +2,291 @@
 
 ## Objective and completion rules
 
-Improve the current upstream tree in small, reviewable phases. Keep production services unchanged until a read-only canary has passed. Commit and push each completed checkpoint to the dedicated fork branch. Do not claim a quality or coverage percentage without a reproducible report from the real source tree.
+Improve the current upstream tree in small, reviewable phases. Keep production services unchanged
+until a read-only canary has passed. Commit and push each completed checkpoint to the dedicated fork
+branch. Do not claim a quality or coverage percentage without a reproducible report from the real
+source tree.
 
-The user's requested 99% target is retained as an aspirational gate for product-owned executable source. Report line, branch, and function coverage separately by language and package; keep generated, vendored, platform-specific, and unreachable code exclusions explicit and reviewed. Documentation coverage needs its own inventory and completeness checks; it is not a code-coverage percentage. WCAG applies to the browser UI, not the terminal UI or libraries.
+The user's requested 99% target is retained as an aspirational gate for product-owned executable
+source. Report line, branch, and function coverage separately by language and package; keep
+generated, vendored, platform-specific, and unreachable code exclusions explicit and reviewed.
+Documentation coverage needs its own inventory and completeness checks; it is not a code-coverage
+percentage. WCAG applies to the browser UI, not the terminal UI or libraries.
 
-Completion requires: current-state inventory; all high-confidence defects fixed or documented with evidence and owner; measured coverage baselines and thresholds; all selected checks passing on the exact pushed commit; current local GitForge CI evidence where supported; Aegis results; reviewed accessibility results for in-scope pages; release/deployment decision; clean worktree; and pushed commits. A skipped or resource-deferred check remains pending.
+Completion requires: current-state inventory; all high-confidence defects fixed or documented with
+evidence and owner; measured coverage baselines and thresholds; all selected checks passing on the
+exact pushed commit; current local GitForge CI evidence where supported; Aegis results; reviewed
+accessibility results for in-scope pages; release/deployment decision; clean worktree; and pushed
+commits. A skipped or resource-deferred check remains pending.
 
 ## Baseline — observed 2026-12-14
 
-- Work began from upstream `main` commit `5ab17fa19e` (version 19.6.1) on branch `quality/systematic-quality-2026-12-14`. The previous audit branch and its initial audit checkpoint remain preserved and pushed to the fork.
-- At the 01:45 CST resource sample, load was 12.80/12.44/23.78, all 23 GiB of swap was used, `/tmp` was 43% used, `/nas` 76% used, and I/O PSI was 17.05% some / 12.94% full over 10 seconds. Other Rust builds were active. Expensive local scans, full test suites, and builds are deferred until a fresh resource check permits them.
-- A fresh 02:08 CST sample still showed 23 GiB swap used, load 17.84/20.61/24.31, 9 GiB available RAM, and I/O PSI 3.93% some / 0.63% full over 10 seconds. This is improved from the first I/O sample but remains a poor time for broad local CPU/I/O work; the next gate is deferred, not passed.
-- At 02:16 CST pressure had worsened: load 26.76/23.78/24.18, 10 GiB available RAM, 23 GiB swap still allocated (4.7 MiB free), and I/O PSI 31.76% some / 22.75% full over 10 seconds. Affected Python tests and broader gates remain deferred.
-- At 02:33 CST load was 19.73/24.63/24.31 with 10 GiB available RAM, 23 GiB swap allocated, and I/O PSI 5.61% full over 10 seconds. A `horizon-game-web` WASM build owned by another session was active; no build/test or process intervention was started.
-- GitHub CI run [49230758750](https://github.com/can1357/oh-my-pi/actions/runs/49230758750) passed on the current upstream commit, including type/lint checks, web build, Rust tests/clippy/rustfmt, TypeScript test groups, and release jobs. The `v19.6.1` GitHub release was published on this run. No additional release or deployment is justified for this unmerged improvement branch.
-- The preceding CI run [49229356866](https://github.com/can1357/oh-my-pi/actions/runs/49229356866) failed only `Test coding-agent native/unit (TS) 1/1`, job `151449869917`, at step `Test coding-agent native/unit bucket`. The matching job passed on [49230758750](https://github.com/can1357/oh-my-pi/actions/runs/49230758750), but the failed job log endpoint returned no content. This narrows the failure to that bucket but does not establish a root cause; Q0.4 remains open.
-- Workflows pin actions to full SHAs except `.github/workflows/nix.yml:46`, which references mutable `cachix/install-nix-action@v31`.
-- `package.json` defines `test:py`, `lint:py`, and RoboOMP web tests/builds, but the current `.github/workflows/` has no Python/RoboOMP web test workflow and `ci.yml` does not run `test:py`.
-- Current CI has substantial coverage of linting, type checking, Rust, TypeScript, native addons, CLI smoke, install methods, and release binaries. The inspected workflow/scripts do not establish a repo-wide test coverage percentage or enforce a 99% coverage threshold.
-- `packages/collab-web` has unit/DOM and local relay tests plus a production build. No dedicated browser E2E or WCAG gate was found in its package workflow. `packages/coding-agent` contains an axe-core audit utility, which is not evidence that every shipped web page is audited.
-- Local Aegis is installed, but no repo-owned Aegis CI gate/baseline is present in the current upstream tree. Targeted production-profile scans of the two changed workflow files returned zero findings; Aegis reported YAML AST analysis unsupported. The full tracked-repo scan remains pending under the host pressure gate.
-- Local GitForge API health returns 200, but its CLI reports no token; `gitforge pipeline --list` returns 401 and this checkout has no `.gitforge.yml`. `gitforge-lane-watchdog.service` is failed because the runners check returns forbidden; its latest status report showed 50 runs, no queued jobs, and no zombie candidates. No auth, pipeline, runner, or service change was attempted.
-- The repository Python lint/format commands initially exposed a real missing exception cause in RoboOMP plus non-reproducible Ruff configuration for `omp-rpc`. The cause is now chained, the SDK has package-scoped Ruff settings, and `python3 -m ruff check python sdk/python` plus `python3 -m ruff format --check python sdk/python` pass. The SDK-generated `_wire.py` is excluded rather than hand-formatted. Python package tests have not run due the 02:16 host pressure sample.
-- Targeted Aegis scanning of `git_ops.py` produced four medium warnings. Three match strings/comments describing deliberately disabled Git protocols and sensitive Git configuration; the fourth matches a parser branch that accepts only empty-host or localhost `file://` remotes for local safe-directory handling. These are false positives in this context, not remote access paths. The edited `omp-rpc/client.py` scan returned zero findings. Full tracked-source scanning remains pending.
-- The independent full Aegis process observed under another OMP session exited, but its report was not captured; it is not counted as Q4.1 evidence. The repo-wide scan must be run with a retained receipt.
-- The Amortyx research binary installed on the host was 0.8.0 from Oct. 26 and requested `https://dev.opencode.ai/v2/docs/models/`, which now redirects and is intentionally refused by the no-redirect scraper. I preserved it at `/var/tmp/amortyx-research-cli-0.8.0-2026-12-14`, atomically promoted the already-built 0.9.4 binary (SHA-256 `ec295a6c4c6594ba4e2636e47ea9185f4b34ccb5f014752b8d84b3b228590a77`), and ran the report-only service. The production receipt at 2026-12-14T08:29:39Z records 14 sources, zero failures, zero stale/unknown sources, and OpenCode HTTP 200. The timer remains active; no credentials or routes were changed.
-- Amortyx auth verification still fails every five minutes. A no-credential `GET /dashboard` on core router port 8787 returned 200, while all six managed fleet ports returned 401; the core router binds only to 127.0.0.1. The auth proxy on 8789 and LAN edge on 8483 both redirect unauthenticated `/dashboard` requests to `/login`. Root cause is now narrower: the process occupying 8787 is a manually launched `target/release/amortyx-router` in another live OMP terminal (`pts/52`, session scope), started Dec. 13; its process environment lacks `AMORTYX_AUTH_ENFORCE`, while the systemd unit defines it as `true` but remains `activating/auto-restart` with `MainPID=0`. This is a shadow-process/configuration gap, not proven binary staleness or an externally reachable bypass. Do not stop that interactive session without a handoff; restore the managed service only through its qualified start path, and keep the verifier's auth assertion intact.
-- OpenCodifier's `opencodifier` profile is enabled and selects only its server. Fedora's `/v1/healthz` reports v0.6.1, a healthy built-in lexical/relational engine, and no required GGUF dependency; `doctor` warns that optional model artifacts are absent. The remote Codex command reports v0.6.2. A real read-only `codify_gate` decision accepted deferring heavyweight jobs under the captured pressure snapshot (confidence 0.92915144). This validates service-to-MCP execution, not ranking quality or all tools.
-- BigData's `knowledge` profile selects its bridge; the Fedora tunnel and `bigdata-knowledge` v1.26.0 MCP bridge are live. Two safe read-only calls (`query_memory` for `oh-my-pi`, `knowledge_search` for `OpenCodifier`) returned HTTP 200 and zero results. The bridge is reachable, but the repo's relevant memory corpus/index is absent or not discoverable under these queries. Investigate ingestion, tags, and retrieval semantics before adding anything; no synthetic memory was written. Q6.2 remains open.
-- At 08:49:29Z, available RAM was 9.9 GiB and load was 17.96/13.63/17.13; I/O PSI was 5.81% some and 3.84% full avg10, 6.66% full avg60. This is lower than earlier peaks but still meaningful pressure on a shared host, so full test/build/Aegis jobs remain deferred. The exact sample and decision are in the task decision log.
-- A later `gitforge check --fast --changed` reported zero changed files and expanded into workspace-wide `cargo fmt --all -- --check`. It was interrupted after roughly 66 seconds when I/O PSI rose to 54.77% some / 43.75% full avg10 alongside another active runner build. No formatter process remained and no result is counted. At 08:54:57Z I/O PSI remained elevated at 51.42% some / 42.77% full avg10 and 27.81% full avg60; broad gates remain deferred.
-- The current Git remotes are GitHub origin and fork; a local GitForge CI run has not yet been established. Prior findings about Fedora Pro routing, T5500 on-demand lifecycle, BigData retrieval, memory maintenance, MCP/skill activation, and GitForge anonymous Git access remain historical and require fresh probes before acting on them.
+- Work began from upstream `main` commit `5ab17fa19e` (version 19.6.1) on branch
+  `quality/systematic-quality-2026-12-14`. The previous audit branch and its initial audit
+  checkpoint remain preserved and pushed to the fork.
+- At the 01:45 CST resource sample, load was 12.80/12.44/23.78, all 23 GiB of swap was used, `/tmp`
+  was 43% used, `/nas` 76% used, and I/O PSI was 17.05% some / 12.94% full over 10 seconds. Other
+  Rust builds were active. Expensive local scans, full test suites, and builds are deferred until a
+  fresh resource check permits them.
+- A fresh 02:08 CST sample still showed 23 GiB swap used, load 17.84/20.61/24.31, 9 GiB available
+  RAM, and I/O PSI 3.93% some / 0.63% full over 10 seconds. This is improved from the first I/O
+  sample but remains a poor time for broad local CPU/I/O work; the next gate is deferred, not
+  passed.
+- At 02:16 CST pressure had worsened: load 26.76/23.78/24.18, 10 GiB available RAM, 23 GiB swap
+  still allocated (4.7 MiB free), and I/O PSI 31.76% some / 22.75% full over 10 seconds. Affected
+  Python tests and broader gates remain deferred.
+- At 02:33 CST load was 19.73/24.63/24.31 with 10 GiB available RAM, 23 GiB swap allocated, and I/O
+  PSI 5.61% full over 10 seconds. A `horizon-game-web` WASM build owned by another session was
+  active; no build/test or process intervention was started.
+- GitHub CI run [49230758750](https://github.com/can1357/oh-my-pi/actions/runs/49230758750) passed
+  on the current upstream commit, including type/lint checks, web build, Rust tests/clippy/rustfmt,
+  TypeScript test groups, and release jobs. The `v19.6.1` GitHub release was published on this run.
+  No additional release or deployment is justified for this unmerged improvement branch.
+- The preceding CI run [49229356866](https://github.com/can1357/oh-my-pi/actions/runs/49229356866)
+  failed only `Test coding-agent native/unit (TS) 1/1`, job `151449869917`, at step
+  `Test coding-agent native/unit bucket`. The matching job passed on
+  [49230758750](https://github.com/can1357/oh-my-pi/actions/runs/49230758750), but the failed job
+  log endpoint returned no content. This narrows the failure to that bucket but does not establish a
+  root cause; Q0.4 remains open.
+- Workflows pin actions to full SHAs except `.github/workflows/nix.yml:46`, which references mutable
+  `cachix/install-nix-action@v31`.
+- `package.json` defines `test:py`, `lint:py`, and RoboOMP web tests/builds, but the current
+  `.github/workflows/` has no Python/RoboOMP web test workflow and `ci.yml` does not run `test:py`.
+- Current CI has substantial coverage of linting, type checking, Rust, TypeScript, native addons,
+  CLI smoke, install methods, and release binaries. The inspected workflow/scripts do not establish
+  a repo-wide test coverage percentage or enforce a 99% coverage threshold.
+- `packages/collab-web` has unit/DOM and local relay tests plus a production build. No dedicated
+  browser E2E or WCAG gate was found in its package workflow. `packages/coding-agent` contains an
+  axe-core audit utility, which is not evidence that every shipped web page is audited.
+- Local Aegis is installed, but no repo-owned Aegis CI gate/baseline is present in the current
+  upstream tree. Targeted production-profile scans of the two changed workflow files returned zero
+  findings; Aegis reported YAML AST analysis unsupported. The full tracked-repo scan remains pending
+  under the host pressure gate.
+- Local GitForge API health returns 200, but its CLI reports no token; `gitforge pipeline --list`
+  returns 401 and this checkout has no `.gitforge.yml`. `gitforge-lane-watchdog.service` is failed
+  because the runners check returns forbidden; its latest status report showed 50 runs, no queued
+  jobs, and no zombie candidates. No auth, pipeline, runner, or service change was attempted.
+- The repository Python lint/format commands initially exposed a real missing exception cause in
+  RoboOMP plus non-reproducible Ruff configuration for `omp-rpc`. The cause is now chained, the SDK
+  has package-scoped Ruff settings, and `python3 -m ruff check python sdk/python` plus
+  `python3 -m ruff format --check python sdk/python` pass. The SDK-generated `_wire.py` is excluded
+  rather than hand-formatted. An isolated Python 3.11 CI-mirror environment was later installed.
+  Running both test directories in one pytest process reproduced a collection collision because
+  each package owns a `tests` namespace. The CI workflow now runs each suite in its own process,
+  matching the existing `test:py` script. The first separate SDK run then exposed a stale fixture for
+  `cache_warming_end` (missing required `method`); the fixture now follows the authoritative wire
+  schema. The final separate runs pass: omp-rpc 113/113; RoboOMP 753 passed, 4 skipped. RoboOMP
+  still emits three deprecation warnings: Starlette's deprecated 413 status alias at two call sites
+  and a dependency-level httpx/Starlette TestClient warning. Q1.2 remains in progress until the
+  exact commit's GitHub Actions receipt is green.
+- A standards/spec review of commit `0cc921c6ff` found no behavioral issue in the Ruff formatting or
+  exception-chain change, but identified that Ruff itself was still floating at `>=0.13`. RoboOMP
+  now pins Ruff to 0.17.7, the latest verified release published 2026-12-10. The exact pinned
+  version passes the repository lint and format commands. Python runtime suite validation and the
+  workflow CI receipt are tracked separately; the commit review confirms Q2.3 coverage
+  measurement remains open:
+  [Ruff 0.17.7 release](https://github.com/astral-sh/ruff/releases/tag/0.17.7).
+- Targeted Aegis scanning of `git_ops.py` produced four medium warnings. Three match
+  strings/comments describing deliberately disabled Git protocols and sensitive Git configuration;
+  the fourth matches a parser branch that accepts only empty-host or same-machine local `file://`
+  remotes for local safe-directory handling. These are false positives in this context, not remote
+  access paths. The edited `omp-rpc/client.py` scan returned zero findings. Full tracked-source
+  scanning remains pending.
+- A scoped Aegis MCP pass scanned the current plan, task/decision ledgers, and RoboOMP pyproject. It
+  reported 0 findings for the pyproject, 25 for the task ledger, 48 for the decision log, and 80 for
+  the plan. The risk scores were aggregated across mostly low/info findings; the identified medium
+  matches are static local-service documentation and the prose phrase "keeps the current pin
+  convention," not application data flow. AST analysis is unsupported for TOML/TSV/Markdown. The
+  server ignored the requested production profile and every receipt says `mcp-default`, so this is
+  useful triage evidence but not the production scan required by Q4.1. The separate full-repo Aegis
+  process exited without a retained report and is not counted.
+- The Amortyx research binary installed on the host was 0.8.0 from Oct. 26 and requested
+  `https://dev.opencode.ai/v2/docs/models/`, which now redirects and is intentionally refused by the
+  no-redirect scraper. I preserved it at `/var/tmp/amortyx-research-cli-0.8.0-2026-12-14`,
+  atomically promoted the already-built 0.9.4 binary (SHA-256
+  `ec295a6c4c6594ba4e2636e47ea9185f4b34ccb5f014752b8d84b3b228590a77`), and ran the report-only
+  service. The production receipt at 2026-12-14T08:29:39Z records 14 sources, zero failures, zero
+  stale/unknown sources, and OpenCode HTTP 200. The timer remains active; no credentials or routes
+  were changed.
+- Amortyx auth verification still fails every five minutes. An unauthenticated `GET /dashboard` on
+  the loopback-only core router port 8787 returned 200, while all six managed fleet ports
+  returned 401. The auth proxy on 8789 and LAN edge on 8483 both redirect unauthenticated
+  `/dashboard` requests to `/login`. Root cause is now narrower: port 8787 is occupied by a manually
+  launched `target/release/amortyx-router` in another live interactive OMP session, started Dec. 13;
+  its environment lacks `AMORTYX_AUTH_ENFORCE`, while the systemd unit defines it as `true` but
+  remains in auto-restart with no main process. This is a shadow-process/configuration gap, not
+  proven binary staleness or an externally reachable bypass. Do not stop that session without a
+  handoff; restore the managed service only through its qualified start path, and keep the
+  verifier's auth assertion intact.
+- OpenCodifier's `opencodifier` profile is enabled and selects only its server. Fedora's
+  `/v1/healthz` reports v0.6.1, a healthy built-in lexical/relational engine, and no required GGUF
+  dependency; `doctor` warns that optional model artifacts are absent. The remote Codex command
+  reports v0.6.2. A real read-only `codify_gate` decision accepted deferring heavyweight jobs under
+  the captured pressure snapshot (confidence 0.92915144). This validates service-to-MCP execution,
+  not ranking quality or all tools.
+- BigData's `knowledge` profile selects its bridge; the Fedora tunnel and `bigdata-knowledge`
+  v1.26.0 MCP bridge are live. Two safe read-only calls (`query_memory` for `oh-my-pi`,
+  `knowledge_search` for `OpenCodifier`) returned HTTP 200 and zero results. The bridge is
+  reachable, but the repo's relevant memory corpus/index is absent or not discoverable under these
+  queries. Investigate ingestion, tags, and retrieval semantics before adding anything; no synthetic
+  memory was written. Q6.2 remains open.
+- The canonical `backend-fixed` memory lifecycle is scheduled by `claude-memory-nightly.timer`
+  (03:15 local, up to 15 minutes randomized delay); the installed service is linked to the tracked
+  unit, the timer copy is identical, and the last run exited successfully.
+  `scripts/harnessctl doctor` reported 4,190 searchable context-memory items and zero legacy rows,
+  but no context-memory rows are attributed to the OMP project key `nas-Temp-repos-oh-my-pi`; the
+  OMP per-project session directory inspected for that key is empty. BigData and context-memory are
+  separate systems, so Q6.10 will verify the intended OMP boundary rather than treating the two
+  stores as interchangeable.
+- The memory status reporter incorrectly counted the current date as missed before its timer window
+  had elapsed. I added a timer-window boundary regression and fixed the reporter in `backend-fixed`
+  commit `8dba048e` on `fix/memory-nightly-status-window-20261214`, pushed to the Harness GitHub
+  branch. All 13 focused tests pass; targeted Ruff check and format pass; its pre-push Aegis gate
+  found no new findings. The corrected 30-day report is 27/30 and lists 2026-11-14, 2026-11-16, and
+  2026-11-26 as missing; it no longer flags 2026-12-14 before 03:30. Q6.5 stays open for
+  duplicate/dangling-edge and retention-scope review.
+- The same harness doctor reported that the installed `backend-hooks` binary differs from the
+  repository's `target/release/backend-hooks`; it explicitly cannot establish which artifact is
+  newer. Its `duplicate-project-links` scan was skipped because `HARNESS_SCAN_PROJECT_LINKS=1` was
+  not set. Both remain open findings: binary reconciliation is Q6.11, and project-link/skill
+  activation remains in Q6.6.
+- At 08:49:29Z, available RAM was 9.9 GiB and load was 17.96/13.63/17.13; I/O PSI was 5.81% some and
+  3.84% full avg10, 6.66% full avg60. This is lower than earlier peaks but still meaningful pressure
+  on a shared host, so full test/build/Aegis jobs remain deferred. The exact sample and decision are
+  in the task decision log.
+- A later `gitforge check --fast --changed` reported zero changed files and expanded into
+  workspace-wide `cargo fmt --all -- --check`. It was interrupted after roughly 66 seconds when I/O
+  PSI rose to 54.77% some / 43.75% full avg10 alongside another active runner build. No formatter
+  process remained and no result is counted. At 08:54:57Z I/O PSI remained elevated at 51.42% some /
+  42.77% full avg10 and 27.81% full avg60; broad gates remain deferred.
+- The current Git remotes are GitHub origin and fork; a local GitForge CI run has not yet been
+  established. Prior findings about Fedora Pro routing, T5500 on-demand lifecycle, BigData
+  retrieval, memory maintenance, MCP/skill activation, and GitForge anonymous Git access remain
+  historical and require fresh probes before acting on them.
 
 ## Phases and gates
 
-| Phase | Goal and work items | Gate to advance |
-|---|---|---|
-| 0. Preserve and baseline | **Q0.1 done:** push the prior audit checkpoint; **Q0.2 done:** fetch current upstream and create a unique branch; **Q0.3 pending:** record current pressure, active jobs, disk, test/lint commands, remotes, GitHub rules, and local GitForge availability; **Q0.4 pending:** inspect the previous flaky CI failure. | Branch is based on current upstream, existing user work is preserved, task ledger is current, and resource evidence supports the next action. |
-| 1. Fast CI defects | **Q1.1 done:** pinned the Nix action to a verified full SHA; **Q1.2 in progress:** added Python/SDK/RoboOMP web CI with least permissions and full action pins; **Q1.3 planned:** determine whether Rust PR checks should remain post-merge-only or become path-gated PR checks; **Q1.4 in progress:** targeted `actionlint` passes; validate the new workflow in GitHub/GitForge CI. | Workflow lint passes; Python test, Ruff, web typecheck/build jobs complete on real runtimes; GitForge pipeline receipt identifies the exact commit and commands. |
-| 2. Coverage baseline and test gaps | **Q2.1 planned:** measure Bun TS line/function coverage by CI test bucket; **Q2.2 planned:** measure Rust line/region/function coverage with the repository toolchain; **Q2.3 planned:** add Python coverage measurement; **Q2.4 planned:** inventory tests by package and distinguish unit, contract, integration, smoke, and E2E; **Q2.5 planned:** set honest per-package thresholds and a staged path toward 99% for product-owned executable code. | Reproducible baseline reports exist for TS, Rust, and Python. Thresholds pass on CI and exclude only reviewed generated/vendor/platform scope. Coverage changes prove behavior, not boilerplate. |
-| 3. End-to-end and accessibility | **Q3.1 planned:** map supported user workflows across CLI install/update, RPC/SDK, local relay, native addons, and web client; **Q3.2 planned:** run and repair install-method and binary smoke coverage; **Q3.3 planned:** add real-browser tests for collab-web flows using an existing supported browser tool; **Q3.4 planned:** audit every in-scope web page and complete process with keyboard, screen reader semantics, zoom/reflow, contrast, and axe; **Q3.5 planned:** publish a criterion-by-criterion accessibility matrix with exceptions and evidence. | E2E uses actual built artifacts/services; no placeholder provider responses. WCAG result is manually reviewed, automated findings are zero or dispositioned, and claims cover full pages/processes only. |
-| 4. Aegis and security | **Q4.1 pending resource gate:** scan tracked source/workflows/docs with pinned local Aegis; **Q4.2 planned:** triage findings by file/line/severity and separate real issues from prose/baseline noise; **Q4.3 planned:** fix confirmed findings and add regression controls; **Q4.4 planned:** decide whether Aegis can be made reproducible in CI without coupling public CI to private machine state. | Aegis scan has a saved receipt; every finding is fixed or has an explicit evidence-backed disposition; no blind baseline re-record. |
-| 5. Architecture, code smells, documentation | **Q5.1 planned:** review package boundaries, dependency direction, duplicated behavior, error/persistence contracts, and public APIs package by package; **Q5.2 planned:** review changelogs, install/development guides, generated-file contracts, and operational docs for stale/conflicting instructions; **Q5.3 planned:** evaluate docs link/structure/language checks; **Q5.4 planned:** keep intentional duplication where clients have independent release or runtime contracts. | Findings have stable IDs, evidence, severity/confidence, impact, acceptance checks, and no architecture rewrite without an observed consumer need. |
-| 6. Local infrastructure integration | **Q6.1 planned:** refresh OMP model routing and Fedora Pro/T5500 readiness; **Q6.2 planned:** verify OpenCodifier tools and BigData retrieval through intended profiles; **Q6.3 in progress:** research retrieval is fixed and passes live source checks, but the verifier fails on the core router's auth gate; **Q6.4 planned:** confirm GitForge repository visibility and anonymous Git policy; **Q6.5 planned:** inspect memory nightly receipts, missed runs, and duplicate/dangling references; **Q6.6 planned:** verify skills/MCP discoverability and actual invocation by supported CLIs; **Q6.7 pending:** resolve GitForge runner-list permissions without changing service policy; **Q6.8 urgent:** restore core router auth enforcement through a tested, build-identified front-door promotion. | Each integration has an actual read-only or safe canary receipt; no health endpoint is treated as proof of end-to-end behavior. No auth weakening, direct router restart, or power automation before readiness and rollback gates pass. |
-| 7. Promotion | **Q7.1 planned:** run final focused and broad gates on the exact pushed commit; **Q7.2 planned:** validate GitHub Actions plus GitForge CI; **Q7.3 planned:** review the full diff and task ledger; **Q7.4 planned:** decide release/deploy eligibility with version/changelog and rollback evidence. | Clean tree; all required checks green; current `v19.6.1` release is not repeated; no release/deployment from this fork branch unless it is eligible and safely promoted. |
+### Phase 0 — preserve and baseline
+
+- **Work:** Q0.1 and Q0.2 are done; Q0.3 is in progress; Q0.4 is pending.
+- **Gate:** The branch is based on current upstream, existing work is preserved, the ledger is
+  current, and resource evidence supports the next action.
+
+### Phase 1 — fast CI defects
+
+- **Work:** Q1.1 is done (Nix action SHA pin); Q1.2 is in progress (Python/SDK/RoboOMP web
+  workflow); Q1.3 is planned (Rust PR-check cost/risk); Q1.4 is in progress (actionlint passes,
+  GitForge receipt pending); Q1.5 is done (Ruff 0.17.7 pin and exact-version check).
+- **Gate:** Python tests/Ruff and web test/type/build jobs pass on real runtimes; GitForge retains
+  an exact-commit receipt.
+
+### Phase 2 — coverage baseline and test gaps
+
+- **Work:** Q2.1–Q2.4 measure TypeScript, Rust, Python coverage and inventory test levels; Q2.5 sets
+  staged package thresholds toward the 99% owned-code target.
+- **Gate:** Reproducible per-language reports exist; exclusions are reviewed; executable thresholds
+  pass in CI.
+
+### Phase 3 — end-to-end and accessibility
+
+- **Work:** Q3.1 maps supported user journeys; Q3.2 validates install and binary smoke paths; Q3.3
+  adds real-browser coverage; Q3.4 audits WCAG 2.1 AAA and 2.2 criteria; Q3.5 records exceptions.
+- **Gate:** Tests exercise built artifacts and real flows; accessibility evidence includes manual
+  review and does not overclaim from axe alone.
+
+### Phase 4 — Aegis and security
+
+- **Work:** Q4.1 is in progress: scoped MCP receipts exist, but the server ignored the requested
+  production profile and full scan awaits managed admission; Q4.2 triages findings; Q4.3 fixes
+  confirmed risks; Q4.4 evaluates a production Aegis job profile.
+- **Gate:** A retained production-profile full-scope receipt exists; each finding has a fix or
+  evidence-based disposition.
+
+### Phase 5 — architecture, smells, and documentation
+
+- **Work:** Q5.1 reviews package boundaries and contracts; Q5.2 audits public and contributor docs;
+  Q5.3 evaluates docs checks; Q5.4 preserves duplication where independent clients have separate
+  lifecycle contracts.
+- **Gate:** Findings have stable IDs, evidence, severity, confidence, impact, and acceptance
+  criteria; no speculative architecture rewrite.
+
+### Phase 6 — local infrastructure integration
+
+- **Work:** Q6.1 refreshes Fedora/T5500 routing; Q6.2 verifies OpenCodifier and BigData; Q6.3 fixes
+  Amortyx auth; Q6.4/Q6.7 verify GitForge; Q6.5 audits memory; Q6.6 verifies skills/MCP; Q6.8 awaits
+  safe owner handoff; Q6.9 is done; Q6.10/Q6.11 verify OMP memory scope and hook binary.
+- **Gate:** Each service has a real read-only or safe canary; no auth weakening, direct router
+  restart, or power automation without qualification and rollback evidence.
+
+### Phase 7 — promotion
+
+- **Work:** Q7.1 runs final gates; Q7.2 validates GitHub and GitForge CI; Q7.3 reviews the exact
+  diff and rollback; Q7.4 decides release/deployment eligibility.
+- **Gate:** The exact pushed commit is green, the worktree is clean, and no duplicate release is
+  created.
 
 ### WCAG scope
 
-The requested standard is WCAG 2.1 AAA (the user wrote “WGCA”). WCAG 2.1 AAA means every applicable Level A, AA, and AAA success criterion must be met for the full page and each complete process. W3C does not recommend requiring AAA as a blanket policy for entire sites because some content cannot meet every AAA criterion. The audit will still target the highest applicable conformance for the controlled OMP pages, record criterion-level exceptions, and also note WCAG 2.2 additions because W3C encourages using the latest version. Automated axe results are evidence for some criteria, not a complete conformance claim.
+The requested standard is WCAG 2.1 AAA (the user wrote “WGCA”). WCAG 2.1 AAA means every applicable
+Level A, AA, and AAA success criterion must be met for the full page and each complete process. W3C
+does not recommend requiring AAA as a blanket policy for entire sites because some content cannot
+meet every AAA criterion. The audit will still target the highest applicable conformance for the
+controlled OMP pages, record criterion-level exceptions, and also note WCAG 2.2 additions because
+W3C encourages using the latest version. Automated axe results are evidence for some criteria, not a
+complete conformance claim.
 
 ## Research and practices adopted
 
-- GitHub's Actions security guidance recommends least-privilege `GITHUB_TOKEN` permissions and immutable full-SHA action pins; GitHub also documents workflow dependency lockfiles and dependency review. OMP already pins nearly all actions, so the plan fixes the single observed exception and does not replace the existing pin convention without a concrete maintenance benefit: [GitHub Actions security hardening](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions), [workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles), [dependency review](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review).
-- GitHub's concurrency semantics can cancel in-progress runs when `cancel-in-progress` is true. OMP's current workflow has special non-canceling release concurrency; preserve that behavior and test changes against release jobs: [workflow syntax: concurrency](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency).
-- Bun supports line/function coverage reports and thresholds. Its documentation says a missing metric retains its default and describes reporter-specific behavior, so capture actual metrics and verify the gate semantics before setting thresholds: [Bun test coverage](https://bun.sh/docs/test/code-coverage).
-- Ratatui's contributor workflow centralizes CI through `cargo xtask ci` and highlights its `TestBackend` for UI behavior. OMP already centralizes TypeScript and Rust test execution in scripts; improve task discovery and test contracts rather than adding a second runner: [Ratatui contributing guide](https://github.com/ratatui/ratatui/blob/main/CONTRIBUTING.md).
-- W3C defines conformance over full pages and complete processes and warns against a blanket AAA policy; this plan uses page/process evidence and reports criterion-level gaps instead of an unsupported global claim: [WCAG 2.1 Recommendation](https://www.w3.org/TR/2025/REC-WCAG21-20250506/), [WCAG 2 overview](https://www.w3.org/WAI/standards-guidelines/wcag/).
-- Google's public engineering-practices guide treats review as a distinct quality control from automated checks. Keep project gates focused on observable contracts and retain explicit review and promotion boundaries for external publication: [Google Engineering Practices](https://google.github.io/eng-practices/).
-- Accessibility scanners cover only automatable criteria and can produce false positives; maintain manual keyboard, reflow/zoom, semantics, and assistive-technology review alongside axe, and avoid treating a zero-violation scan as conformance evidence: [Section 508 testing overview](https://www.section508.gov/test/testing-overview/), [W3C WCAG 2.1](https://www.w3.org/TR/WCAG21/).
+- GitHub's Actions security guidance recommends least-privilege `GITHUB_TOKEN` permissions and
+  immutable full-SHA action pins; GitHub also documents workflow dependency lockfiles and dependency
+  review. OMP already pins nearly all actions; the plan fixes the single observed exception and
+  keeps the current pin convention because no maintenance benefit justifies a switch:
+  [GitHub Actions security hardening](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions),
+  [workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles),
+  [dependency review](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review).
+- GitHub's concurrency semantics can cancel in-progress runs when `cancel-in-progress` is true.
+  OMP's current workflow has special non-canceling release concurrency; preserve that behavior and
+  test changes against release jobs:
+  [workflow syntax: concurrency](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency).
+- Bun supports line/function coverage reports and thresholds. Its documentation says a missing
+  metric retains its default and describes reporter-specific behavior, so capture actual metrics and
+  verify the gate semantics before setting thresholds:
+  [Bun test coverage](https://bun.sh/docs/test/code-coverage).
+- Ratatui's contributor workflow centralizes CI through `cargo xtask ci` and highlights its
+  `TestBackend` for UI behavior. OMP already centralizes TypeScript and Rust test execution in
+  scripts; improve task discovery and test contracts rather than adding a second runner:
+  [Ratatui contributing guide](https://github.com/ratatui/ratatui/blob/main/CONTRIBUTING.md).
+- W3C defines conformance over full pages and complete processes and warns against a blanket AAA
+  policy; this plan uses page/process evidence and reports criterion-level gaps instead of an
+  unsupported global claim:
+  [WCAG 2.1 Recommendation](https://www.w3.org/TR/2025/REC-WCAG21-20250506/),
+  [WCAG 2 overview](https://www.w3.org/WAI/standards-guidelines/wcag/).
+- Google's public engineering-practices guide treats review as a distinct quality control from
+  automated checks. Keep project gates focused on observable contracts and retain explicit review
+  and promotion boundaries for external publication:
+  [Google Engineering Practices](https://google.github.io/eng-practices/).
+- Accessibility scanners cover only automatable criteria and can produce false positives; maintain
+  manual keyboard, reflow/zoom, semantics, and assistive-technology review alongside axe, and avoid
+  treating a zero-violation scan as conformance evidence:
+  [Section 508 testing overview](https://www.section508.gov/test/testing-overview/),
+  [W3C WCAG 2.1](https://www.w3.org/TR/WCAG21/).
 
 ## Immediate implementation order
 
-1. **Done:** pin `cachix/install-nix-action` to the current verified release commit, retaining its version comment.
-2. **Done, pending runtime:** add a Python/SDK/RoboOMP web workflow with separate bounded jobs and existing commands; no stale PowerShell AST test was ported.
-3. **Done for changed files:** `actionlint` passed; targeted Aegis scans found no matches (its YAML AST analyzer is unsupported). Capture fresh host pressure before a full scan or test suite.
-4. Push this checkpoint. Then queue the resource-gated Aegis and coverage baselines through the local job system, one bounded job at a time.
+1. **Done:** pin `cachix/install-nix-action` to the current verified release commit, retaining its
+   version comment.
+2. **Done, pending runtime:** add a Python/SDK/RoboOMP web workflow with separate bounded jobs and
+   existing commands; no stale PowerShell AST test was ported.
+3. **Done for changed files:** `actionlint` passed; targeted Aegis scans found no matches (its YAML
+   AST analyzer is unsupported). Capture fresh host pressure before a full scan or test suite.
+4. Push this checkpoint. Then queue the resource-gated Aegis and coverage baselines through the
+   local job system, one bounded job at a time.
 
 ## External evidence and limits
 
-The source-of-truth tree is upstream `main` commit `5ab17fa19e`; the historical integration audit is preserved on the separate audit branch. Findings in this plan are observations about that commit, not claims that every package has been exhaustively audited. The GitHub status and release receipts are remote CI evidence, not local verification. Local tests, Aegis, GitForge, accessibility, coverage, and refreshed machine integrations remain pending until their gates and receipts are recorded.
+The source-of-truth tree is upstream `main` commit `5ab17fa19e`; the historical integration audit is
+preserved on the separate audit branch. Findings in this plan are observations about that commit,
+not claims that every package has been exhaustively audited. The GitHub status and release receipts
+are remote CI evidence, not local verification. Local tests, Aegis, GitForge, accessibility,
+coverage, and refreshed machine integrations remain pending until their gates and receipts are
+recorded.
