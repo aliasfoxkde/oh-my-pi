@@ -24,6 +24,11 @@ commits. A skipped or resource-deferred check remains pending.
 - Work began from upstream `main` commit `5ab17fa19e` (version 19.6.1) on branch
   `quality/systematic-quality-2026-12-14`. The previous audit branch and its initial audit
   checkpoint remain preserved and pushed to the fork.
+- The branch has since merged current `origin/main` at `16d329db66`, including upstream commit
+  `8d3884d2fd` for dialog focus. The merge is local pending the next checkpoint push. GitHub reports
+  Actions enabled on the fork but zero workflows on its default branch, so no hosted run is
+  available for this pushed feature branch. Do not treat `gh run list` returning an empty array as a
+  green result.
 - At the 01:45 CST resource sample, load was 12.80/12.44/23.78, all 23 GiB of swap was used, `/tmp`
   was 43% used, `/nas` 76% used, and I/O PSI was 17.05% some / 12.94% full over 10 seconds. Other
   Rust builds were active. Expensive local scans, full test suites, and builds are deferred until a
@@ -78,10 +83,20 @@ commits. A skipped or resource-deferred check remains pending.
   schema. The final separate runs pass: omp-rpc 113/113; RoboOMP 753 passed, 4 skipped. RoboOMP
   still emits three deprecation warnings: Starlette's deprecated 413 status alias at two call sites
   and a dependency-level httpx/Starlette TestClient warning. Q1.2 remains in progress until the
-  exact commit's GitHub Actions receipt is green. RoboOMP web's 27 tests and production build pass.
-  Its type-check command now names `tsconfig.json`, matching other packages, but this host's Bun
-  1.4.0 predates the built-in checker used by the repo; GitHub CI pins Bun 1.4.5, so local type
-  validation remains pending that compatible runtime.
+  exact commit's GitHub Actions receipt is green. RoboOMP web's 27 tests, 32-file type check, and
+  production build all pass under Bun 1.4.5, matching the version pinned in the repo workflow. The
+  official release zip was verified against its published SHA-256 before use. The host's default Bun
+  is 1.4.0, so the matching runtime was run from a temporary directory; the package command itself
+  works with the required version on `PATH`.
+- A direct invocation of the two tests added by upstream commit `8d3884d2fd` was not a valid package
+  test run: it failed before tests loaded because generated `viewer.generated.json` and the Linux
+  native addon are absent from this checkout. No test assertion ran. The isolated invocation of the
+  `shell.test.tsx` file had the same native-addon prerequisite. Re-run through the package's CI test
+  harness after prerequisites are built; do not classify this as a product regression or a pass.
+- RoboOMP's four default-skipped tests are explicitly gated: three slot-permission E2E tests require
+  `ROBOMP_PERMISSION_E2E=1`, and the omp-backed worker smoke requires `ROBOMP_INTEGRATION=1`. They
+  were not run in this pass; the smoke uses a mock GitHub transport and temporary failing repo, so
+  it is not evidence of a real provider E2E journey.
 - A standards/spec review of commit `0cc921c6ff` found no behavioral issue in the Ruff formatting or
   exception-chain change, but identified that Ruff itself was still floating at `>=0.13`. RoboOMP
   now pins Ruff to 0.17.7, the latest verified release published 2026-12-10. The exact pinned

@@ -1,10 +1,10 @@
 id	phase	priority	task	depends_on	status	acceptance
 Q0.1	0	P1	Commit and push the prior system-audit snapshot to preserve the starting state	-	done	Commit 170839587c exists on the fork audit branch
-Q0.2	0	P1	Fetch upstream and move implementation to a unique branch based on current main	Q0.1	done	quality/systematic-quality-2026-12-14 tracks origin/main at 5ab17fa19e
+Q0.2	0	P1	Fetch upstream and move implementation to a unique branch based on current main	Q0.1	done	Started from 5ab17fa19e; merged current origin/main parent 16d329db and upstream fix 8d3884d2
 Q0.3	0	P1	Refresh host, repo, CI, and resource baseline	Q0.2	in_progress	Dated pressure, active-job, disk, remote, workflow, and gate evidence recorded.
 Q0.4	0	P2	Classify the recent failed native TypeScript CI job	Q0.3	pending	Disposition cites the exact failed and passing runs; unresolved cause stays open.
 Q1.1	1	P1	Pin cachix/install-nix-action to a verified immutable SHA	Q0.2	done	nix.yml uses verified v31.11.5 SHA; actionlint passes
-Q1.2	1	P1	Add Python SDK and RoboOMP web CI jobs	Q0.3	in_progress	Separate Python suite runs pass; Ruff and web gates pass with an exact-commit CI receipt.
+Q1.2	1	P1	Add Python SDK and RoboOMP web CI jobs	Q0.3	in_progress	Python suites and RoboOMP web tests/type/build pass locally; obtain hosted CI receipt once the fork exposes workflows or PR validation is authorized.
 Q1.3	1	P2	Decide whether Rust tests should run on PRs or remain post-merge for cost reasons	Q0.3	pending	Document risk/cost evidence and maintainers' chosen pre-merge contract
 Q1.4	1	P1	Validate workflow syntax and local GitForge CI integration	Q1.1,Q1.2	blocked_on_auth	actionlint passes; establish authorized GitForge auth and runner access, then retain a run receipt
 Q1.5	1	P1	Pin Ruff for reproducible Python linting	Q1.2	done	Exact Ruff 0.17.7 passes Python lint and format; version bumps remain reviewable.
